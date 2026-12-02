@@ -298,7 +298,6 @@ window.VolvelleEngine = (function () {
         <circle cx="0" cy="0" r="3.4" fill="#2A2216"/>
       </g>` : '';
 
-    const ownerName = String(config.ownerName || '').trim().toUpperCase().slice(0, 28);
     const nameArcId = `owner-arc-${uid}`;
 
     return `
@@ -332,10 +331,9 @@ window.VolvelleEngine = (function () {
             <text x="0" y="45" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="10.2" font-weight="600" fill="#F9F7EB" letter-spacing="0.06em">${esc(subtitle)}</text>
           </g>
 
-          ${ownerName ? `
-          <text font-family="'JetBrains Mono', monospace" font-size="6.4" font-weight="600" fill="#F9F7EB" fill-opacity="0.88" letter-spacing="0.14em">
-            <textPath href="#${nameArcId}" startOffset="50%" text-anchor="middle">${esc(ownerName)}</textPath>
-          </text>` : ''}
+          <text font-family="'JetBrains Mono', monospace" font-size="5.6" font-weight="500" fill="#F9F7EB" fill-opacity="0.85" letter-spacing="0.08em">
+            <textPath href="#${nameArcId}" startOffset="50%" text-anchor="middle">made for you by @designmoresteph</textPath>
+          </text>
         </g>
 
         ${isPrint ? `
