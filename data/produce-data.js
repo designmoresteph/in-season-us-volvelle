@@ -351,6 +351,42 @@ window.US_STATES = [
 
 window.US_STATES_BY_CODE = Object.fromEntries(window.US_STATES.map(s => [s.code, s]));
 
+// Dedicated Southern California calendar (more year-round citrus, avocados, figs, dates, tropicals)
+window.REGIONAL_CALENDARS.southern_california = [
+  ['fruit_avocado','fruit_blood_orange','fruit_grapefruit','fruit_kumquat','fruit_lemon','veg_broccoli','veg_cauliflower','veg_fennel','veg_cabbage','veg_kale','veg_carrot','veg_beet','veg_celery','fruit_tangerine'],
+  ['fruit_avocado','fruit_cara_cara','fruit_grapefruit','fruit_cherimoya','fruit_kumquat','veg_artichoke','veg_broccoli','veg_fennel','veg_beet','veg_bok_choy','veg_kale','veg_cauliflower','veg_radish','fruit_lemon'],
+  ['fruit_strawberry','fruit_avocado','fruit_loquat','fruit_oroblanco','fruit_guava','veg_artichoke','veg_asparagus','veg_snap_pea','veg_spinach','veg_radish','veg_arugula','veg_scallion','veg_carrot','fruit_orange'],
+  ['fruit_strawberry','fruit_avocado','fruit_loquat','fruit_mulberry','fruit_guava','veg_artichoke','veg_asparagus','veg_fava_bean','veg_pea','veg_garlic','veg_zucchini','veg_chard','veg_radish','veg_scallion'],
+  ['fruit_apricot','fruit_avocado','fruit_boysenberry','fruit_strawberry','fruit_melon','veg_corn','veg_tomato','veg_zucchini','veg_yellow_squash','veg_cucumber','veg_onion','veg_green_bean','veg_arugula','fruit_peach'],
+  ['fruit_peach','fruit_nectarine','fruit_avocado','fruit_fig','fruit_watermelon','veg_tomato','veg_corn','veg_zucchini','veg_cucumber','veg_bell_pepper','veg_green_bean','veg_eggplant','veg_tomatillo','fruit_plum'],
+  ['fruit_fig','fruit_passionfruit','fruit_watermelon','fruit_mango','fruit_dragonfruit','veg_tomato','veg_tomatillo','veg_pepper','veg_eggplant','veg_okra','veg_corn','veg_bell_pepper','veg_cucumber','fruit_peach'],
+  ['fruit_dragonfruit','fruit_fig','fruit_passionfruit','fruit_prickly_pear','fruit_grape','veg_tomato','veg_tomatillo','veg_eggplant','veg_pepper','veg_okra','veg_habanero','veg_bell_pepper','veg_zucchini','fruit_mango'],
+  ['fruit_date','fruit_pomegranate','fruit_passionfruit','fruit_dragonfruit','fruit_green_fig','veg_pepper','veg_tomatillo','veg_butternut','veg_chayote','veg_potato','veg_tomato','veg_eggplant','veg_pumpkin','fruit_grape'],
+  ['fruit_date','fruit_pomegranate','fruit_persimmon','fruit_guava','fruit_olive','veg_pumpkin','veg_delicata','veg_butternut','veg_chayote','veg_jicama','veg_acorn_squash','veg_cauliflower','veg_broccoli','fruit_apple'],
+  ['fruit_persimmon','fruit_hachiya','fruit_feijoa','fruit_pomegranate','fruit_tangerine','veg_acorn_squash','veg_broccoli','veg_cauliflower','veg_fennel','veg_jicama','veg_celery','veg_kale','veg_brussels','fruit_date'],
+  ['fruit_tangerine','fruit_blood_orange','fruit_grapefruit','fruit_cherimoya','fruit_lime','veg_broccoli','veg_cauliflower','veg_fennel','veg_kale','veg_cabbage','veg_beet','veg_carrot','veg_radicchio','fruit_orange']
+];
+
+// Sub-region splits for the 4 largest multi-climate U.S. states
+window.STATE_SUBREGIONS = {
+  CA: [
+    { id: 'norcal', label: 'Northern California', subtitle: 'NORTHERN CALIFORNIA', region: 'california', fact: ['California grows 99% of U.S.', 'persimmons—crisp flat Fuyus', 'eaten raw, and acorn-shaped', 'Hachiyas ripened to custard.'] },
+    { id: 'socal', label: 'Southern California', subtitle: 'SOUTHERN CALIFORNIA', region: 'southern_california', fact: ['Southern California’s sunny', 'groves harvest Hass avocados,', 'Coachella dates, passionfruit,', 'and coastal citrus year-round.'] }
+  ],
+  TX: [
+    { id: 'ntx', label: 'North & Central Texas', subtitle: 'CENTRAL TEXAS', region: 'southwest', fact: ['Central Texas Hill Country is', 'famous for juicy Fredericksburg', 'peaches in June alongside sweet', 'summer melons and tender okra.'] },
+    { id: 'stx', label: 'South Texas / Valley', subtitle: 'SOUTH TEXAS', region: 'subtropical', fact: ['The Rio Grande Valley harvests', 'sweet Ruby Red grapefruit and', 'juicy oranges all winter long', 'plus warm-season chiles.'] }
+  ],
+  FL: [
+    { id: 'nfl', label: 'North Florida', subtitle: 'NORTH FLORIDA', region: 'southeast', fact: ['North Florida’s cool winters', 'yield sweet strawberries, lush', 'spring blueberries, peaches,', 'and crisp heirloom collards.'] },
+    { id: 'sfl', label: 'South Florida', subtitle: 'SOUTH FLORIDA', region: 'subtropical', fact: ['South Florida’s tropical climate', 'grows summer mangoes, key limes,', 'avocados, dragonfruit, and', 'starfruit right in the backyard.'] }
+  ],
+  WA: [
+    { id: 'wwa', label: 'Western Washington', subtitle: 'WESTERN WASHINGTON', region: 'pacific_nw', fact: ['Western Washington’s maritime', 'climate produces sweet berries,', 'tender brassicas, and golden', 'autumn chanterelle mushrooms.'] },
+    { id: 'ewa', label: 'Eastern Washington', subtitle: 'EASTERN WASHINGTON', region: 'mountain', fact: ['Sunny Eastern Washington grows', 'over 65% of U.S. apples plus', 'sweet Rainier cherries, peaches,', 'and famous Walla Walla onions.'] }
+  ]
+};
+
 window.COVER_PALETTES = [
   { id: 'olive', name: 'Olive Forest', hex: '#435E35', rim: '#2E4323' },
   { id: 'terracotta', name: 'Terracotta', hex: '#8E4433', rim: '#692F22' },

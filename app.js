@@ -8,6 +8,8 @@
 
   const state = {
     stateCode: 'CA',
+    subregionId: 'norcal',
+    regionOverride: 'california',
     coverSubtitle: 'NORTHERN CALIFORNIA',
     coverColor: '#435E35',
     factLines: [...window.US_STATES_BY_CODE.CA.fact],
@@ -30,6 +32,8 @@
   // --- DOM REFERENCES ---
   const el = {
     stateSelect: document.getElementById('state-select'),
+    subregionGroup: document.getElementById('subregion-group'),
+    subregionPills: document.getElementById('subregion-pills'),
     quickStates: document.getElementById('quick-states'),
     wheel2dHost: document.getElementById('wheel-2d-host'),
     wheel3dHost: document.getElementById('wheel-3d-host'),
@@ -235,16 +239,55 @@
     el.btnOpenCustomModal.textContent = state.customItems.length >= MAX_CUSTOM_ITEMS ? 'Limit Reached (3/3)' : '+ Custom Item';
   }
 
+  // --- SUB-REGION PICKER FOR LARGE MULTI-CLIMATE STATES (CA, TX, FL, WA) ---
+  function renderSubregions() {
+    const subs = window.STATE_SUBREGIONS && window.STATE_SUBREGIONS[state.stateCode];
+    if (!subs || !subs.length) {
+      el.subregionGroup.style.display = 'none';
+      el.subregionPills.innerHTML = '';
+      return;
+    }
+    el.subregionGroup.style.display = 'block';
+    el.subregionPills.innerHTML = subs.map(sub => `
+      <button type="button" class="chip-btn ${sub.id === state.subregionId ? 'is-active' : ''}" data-subregion="${sub.id}">${sub.label}</button>
+    `).join('');
+  }
+
+  function selectSubregion(subId) {
+    const subs = window.STATE_SUBREGIONS && window.STATE_SUBREGIONS[state.stateCode];
+    const sub = subs && subs.find(s => s.id === subId);
+    if (!sub) return;
+    state.subregionId = sub.id;
+    state.regionOverride = sub.region;
+    state.coverSubtitle = sub.subtitle;
+    state.factLines = [...sub.fact];
+    el.coverSubtitleInput.value = state.coverSubtitle;
+    el.coverFactInput.value = state.factLines.join('\n');
+    renderSubregions();
+    renderWheel();
+  }
+
   // --- STATE SELECTION HANDLER ---
   function selectUSState(code) {
     const st = window.US_STATES_BY_CODE[code];
     if (!st) return;
     state.stateCode = code;
-    state.coverSubtitle = (st.subtitle || st.name).toUpperCase();
-    state.factLines = [...st.fact];
+    const subs = window.STATE_SUBREGIONS && window.STATE_SUBREGIONS[code];
+    if (subs && subs.length) {
+      state.subregionId = subs[0].id;
+      state.regionOverride = subs[0].region;
+      state.coverSubtitle = subs[0].subtitle;
+      state.factLines = [...subs[0].fact];
+    } else {
+      state.subregionId = '';
+      state.regionOverride = '';
+      state.coverSubtitle = (st.subtitle || st.name).toUpperCase();
+      state.factLines = [...st.fact];
+    }
     el.stateSelect.value = code;
     el.coverSubtitleInput.value = state.coverSubtitle;
     el.coverFactInput.value = state.factLines.join('\n');
+    renderSubregions();
     renderWheel();
   }
 
@@ -550,6 +593,11 @@
       } catch (_) {}
     });
 
+    el.subregionPills.addEventListener('click', e => {
+      const btn = e.target.closest('[data-subregion]');
+      if (btn) selectSubregion(btn.dataset.subregion);
+    });
+
     el.btnGenerateNano.addEventListener('click', generateWithGemini);
 
     el.btnSaveCustom.addEventListener('click', () => {
@@ -578,6 +626,7 @@
   initControls();
   setupWheelDrag();
   bindEvents();
+  renderSubregions();
   renderProduceUI();
   renderWheel();
 })();

@@ -59,7 +59,8 @@ window.VolvelleEngine = (function () {
   // Compute the 12-month harvest calendar for a US state with Include / Exclude / Custom overrides
   function computeCalendar(config) {
     const st = window.US_STATES_BY_CODE[config.stateCode] || window.US_STATES_BY_CODE.CA;
-    const baseCal = window.REGIONAL_CALENDARS[st.region] || window.REGIONAL_CALENDARS.california;
+    const regionKey = config.regionOverride || st.region;
+    const baseCal = window.REGIONAL_CALENDARS[regionKey] || window.REGIONAL_CALENDARS.california;
     const catalogMap = getCatalogMap(config.customItems);
     const excludeSet = new Set(config.excludeIds || []);
     const includeIds = (config.includeIds || []).filter(id => !excludeSet.has(id) && catalogMap[id]);

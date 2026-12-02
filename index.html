@@ -103,6 +103,11 @@
             <select id="state-select" class="select-input"></select>
           </div>
 
+          <div class="field-group" id="subregion-group" style="display:none;">
+            <span class="field-label">CLIMATE REGION</span>
+            <div class="quick-states" id="subregion-pills" style="margin-top:0;"></div>
+          </div>
+
           <div class="quick-states" id="quick-states">
             <button type="button" class="chip-btn" data-state="CA">California</button>
             <button type="button" class="chip-btn" data-state="NY">New York</button>
@@ -169,8 +174,8 @@
           </div>
 
           <div class="field-group">
-            <label for="cover-subtitle-input" class="field-label">COVER STATE / REGION LABEL</label>
-            <input type="text" id="cover-subtitle-input" class="text-input" maxlength="28" placeholder="e.g. NORTHERN CALIFORNIA, HUDSON VALLEY" />
+            <label for="cover-subtitle-input" class="field-label">COVER LABEL (STATE, REGION, OR OPTIONAL CITY)</label>
+            <input type="text" id="cover-subtitle-input" class="text-input" maxlength="28" placeholder="e.g. SAN FRANCISCO, AUSTIN, TX, HUDSON VALLEY" />
           </div>
 
           <div class="field-group">
