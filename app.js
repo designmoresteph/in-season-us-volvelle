@@ -120,6 +120,7 @@
     regionOverride: '',
     cityName: '',
     cityPin: null,
+    ownerName: '',
     coverSubtitle: '',
     coverColor: '#435E35',
     factLines: [],
@@ -175,6 +176,7 @@
     subregionGroup: document.getElementById('subregion-group'),
     subregionPills: document.getElementById('subregion-pills'),
     cityInput: document.getElementById('city-input'),
+    ownerNameInput: document.getElementById('owner-name-input'),
     stateCitiesList: document.getElementById('state-cities-list'),
     cityPinStatus: document.getElementById('city-pin-status'),
     produceSearch: document.getElementById('produce-search'),
@@ -403,37 +405,33 @@
     // Beat 3: Brushed brass pin drops straight down through center
     setTimeout(() => {
       el.theaterPin.classList.add('is-in');
-    }, 1580);
+    }, 1550);
 
-    // Beat 4: Flattens out smoothly from 3D isometric to flat 2D
+    // Beat 4: Hold ~1 full second in assembled isometric stacked form, then flatten to 2D
     setTimeout(() => {
       el.theaterStack.classList.add('is-flat');
-    }, 2180);
+    }, 2650);
 
-    // Beat 5: Switch to final view (text hidden first), fade out theater, spin wheel, then fade text in
+    // Beat 5: Hold ~1 full second in completed 2D form, then switch to final view (text hidden), spin a couple times, THEN fade text in!
     setTimeout(() => {
       el.viewFinal.classList.add('is-revealing');
       setView('final');
       el.assemblyTheater.classList.remove('is-active');
       el.assemblyTheater.setAttribute('aria-hidden', 'true');
-      runCelebrationSpin();
 
-      setTimeout(() => {
+      runCelebrationSpin(() => {
         el.viewFinal.classList.remove('is-revealing');
-      }, 180);
-
-      // Beat 6: Pop up "Thanks so much for making your volvelle!" + pulse Print CTA
-      setTimeout(() => {
-        showReadyToast();
-      }, 1350);
-    }, 2900);
+        setTimeout(() => {
+          showReadyToast();
+        }, 420);
+      });
+    }, 4150);
   }
 
-  // --- CELEBRATION SPIN ANIMATION ON FINAL SUBMIT ---
-  function runCelebrationSpin() {
+  // --- CELEBRATION SPIN ANIMATION (2+ FULL ROTATIONS, THEN CALLBACK) ---
+  function runCelebrationSpin(onComplete) {
     if (spinAnimFrame) cancelAnimationFrame(spinAnimFrame);
 
-    // Ensure 2D wheel is shown for the celebratory spin
     state.viewMode = '2d';
     el.btnView2d.classList.add('is-active');
     el.btnView3d.classList.remove('is-active');
@@ -441,13 +439,12 @@
     el.wheel3dHost.style.display = 'none';
 
     const targetAngle = CURRENT_MONTH_IDX * 30;
-    const startAngle = targetAngle - 420; // Full 360°+ joyful flick landing on today's month!
-    const duration = 1750;
+    const startAngle = targetAngle - 750; // 2+ joyful full rotations settling onto today's month!
+    const duration = 2350;
     const startTime = performance.now();
 
     function easeOutBackSoft(t) {
-      // Smooth deceleration with a tiny tactile paper-detent settle
-      const c1 = 0.85;
+      const c1 = 0.65;
       const c3 = c1 + 1;
       return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
     }
@@ -463,6 +460,7 @@
         state.spinAngle = targetAngle;
         renderFinalWheelOnly();
         spinAnimFrame = null;
+        if (typeof onComplete === 'function') onComplete();
       }
     }
 
@@ -516,8 +514,8 @@
       window.US_STATES.map(s => `<option value="${s.code}">${s.name} (${s.code})</option>`).join('');
 
     el.coverSwatches.innerHTML = window.COVER_PALETTES.map(p => `
-      <button type="button" class="swatch-btn ${p.hex === state.coverColor ? 'is-active' : ''}" data-color="${p.hex}">
-        <span class="swatch-dot" style="background:${p.hex}"></span>${p.name}
+      <button type="button" class="swatch-btn ${p.hex === state.coverColor ? 'is-active' : ''}" data-color="${p.hex}" aria-label="${p.name}" title="${p.name}">
+        <span class="swatch-dot" style="background:${p.hex}"></span>
       </button>
     `).join('');
 
@@ -913,6 +911,12 @@
     el.cityInput.addEventListener('input', e => {
       updateCityInput(e.target.value);
     });
+    if (el.ownerNameInput) {
+      el.ownerNameInput.addEventListener('input', e => {
+        state.ownerName = e.target.value;
+        renderWizardLivePreview();
+      });
+    }
 
     // Step 2 controls
     el.produceSearch.addEventListener('input', e => {

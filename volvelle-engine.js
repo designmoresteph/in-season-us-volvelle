@@ -254,6 +254,9 @@ window.VolvelleEngine = (function () {
         <circle cx="0" cy="0" r="3.4" fill="#2A2216"/>
       </g>` : '';
 
+    const ownerName = String(config.ownerName || '').trim().toUpperCase().slice(0, 28);
+    const nameArcId = `owner-arc-${uid}`;
+
     return `
       <g class="layer-cover">
         <defs>
@@ -261,6 +264,7 @@ window.VolvelleEngine = (function () {
             <rect x="-260" y="-260" width="520" height="520" fill="white"/>
             ${!isPrint ? `<path d="${slitWedgePath}" fill="black"/>` : ''}
           </mask>
+          <path id="${nameArcId}" d="M -127.3 181.9 A 222 222 0 0 0 127.3 181.9"/>
           <pattern id="${hatchId}" width="8" height="8" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
             <line x1="0" y1="0" x2="0" y2="8" stroke="#D92662" stroke-width="1.2"/>
           </pattern>
@@ -283,6 +287,11 @@ window.VolvelleEngine = (function () {
             </g>
             <text x="0" y="45" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="10.2" font-weight="600" fill="#F9F7EB" letter-spacing="0.06em">${esc(subtitle)}</text>
           </g>
+
+          ${ownerName ? `
+          <text font-family="'JetBrains Mono', monospace" font-size="6.4" font-weight="600" fill="#F9F7EB" fill-opacity="0.88" letter-spacing="0.14em">
+            <textPath href="#${nameArcId}" startOffset="50%" text-anchor="middle">${esc(ownerName)}</textPath>
+          </text>` : ''}
         </g>
 
         ${isPrint ? `
