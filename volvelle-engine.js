@@ -74,6 +74,25 @@ window.VolvelleEngine = (function () {
     return [...fruits, ...veggies];
   }
 
+  // Adjust generic produce harvest months for freezing northern climates (so Boston doesn't show March strawberries or April fresh garlic!)
+  const COLD_WINTER_REGIONS = new Set(['northeast', 'midwest', 'mountain', 'alaska']);
+  const STORAGE_AND_HARDY_IDS = new Set([
+    'fruit_apple','fruit_pear','fruit_bosc_pear','fruit_cranberry',
+    'veg_butternut','veg_acorn_squash','veg_delicata','veg_kale','veg_parsnip',
+    'veg_turnip','veg_cabbage','veg_red_cabbage','veg_beet','veg_carrot',
+    'veg_onion','veg_potato','veg_leek','veg_shiitake','veg_brussels','veg_collards','veg_shallot'
+  ]);
+
+  function isInSeasonForRegion(item, mIdx, regionKey) {
+    if (!item || !Array.isArray(item.months) || !item.months.includes(mIdx)) return false;
+    if (COLD_WINTER_REGIONS.has(regionKey) && !STORAGE_AND_HARDY_IDS.has(item.id)) {
+      // Freezing winter / early spring months (Jan, Feb, Mar, Apr, Nov, Dec) don't grow warm-weather crops outdoors
+      if (regionKey === 'alaska' && (mIdx <= 4 || mIdx >= 9)) return false;
+      if (mIdx <= 3 || mIdx >= 10) return false;
+    }
+    return true;
+  }
+
   // Compute the 12-month harvest calendar for a US state
   // When config.selectedIds is provided, shows ONLY the user's chosen produce in their authentic harvest months
   function computeCalendar(config) {
@@ -93,11 +112,11 @@ window.VolvelleEngine = (function () {
           seen.add(id);
           chosen.push(catalogMap[id]);
         };
-        // Prioritize state's authentic regional timing first, then catalog peak months
+        // Prioritize state's authentic regional timing first, then climate-adjusted peak months
         (baseCal[mIdx] || []).forEach(add);
         [...selSet].forEach(id => {
           const item = catalogMap[id];
-          if (item && Array.isArray(item.months) && item.months.includes(mIdx)) add(id);
+          if (isInSeasonForRegion(item, mIdx, regionKey)) add(id);
         });
         chosen.sort((a, b) => (a.type === b.type ? 0 : a.type === 'fruit' ? -1 : 1));
         return { month: monthName, monthIdx: mIdx, items: chosen.slice(0, 10) };

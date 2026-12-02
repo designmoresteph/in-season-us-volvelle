@@ -246,7 +246,9 @@
     btnToastClose: document.getElementById('btn-toast-close'),
     postPrintModal: document.getElementById('post-print-modal'),
     btnClosePostPrint: document.getElementById('btn-close-postprint'),
-    btnDonePostPrint: document.getElementById('btn-done-postprint')
+    btnDonePostPrint: document.getElementById('btn-done-postprint'),
+    statVolvellesMade: document.getElementById('stat-volvelles-made'),
+    statStatesHit: document.getElementById('stat-states-hit')
   };
 
   function normAngle(deg) {
@@ -643,8 +645,72 @@
   }
 
   // --- TWO-ZONE FARMERS' MARKET BASKET UI (STARTS WITH 8 FRUITS + 8 VEGGIES) ---
+  // --- EASTER EGGS: BOTANICAL PRODUCE SHOWER + VOLVELLES MADE / 50-STATE COUNTER ---
+  const STATS_KEY = 'in_season_volvelle_stats_v1';
+
+  function loadStats() {
+    try {
+      const parsed = JSON.parse(localStorage.getItem(STATS_KEY) || '{}');
+      return {
+        count: Number(parsed.count) || 0,
+        states: Array.isArray(parsed.states) ? parsed.states : []
+      };
+    } catch (_) {
+      return { count: 0, states: [] };
+    }
+  }
+
+  function renderCommunityStats() {
+    const stats = loadStats();
+    const unique50 = stats.states.filter(c => c && c !== 'DC').length;
+    if (el.statVolvellesMade) el.statVolvellesMade.textContent = String(stats.count);
+    if (el.statStatesHit) {
+      el.statStatesHit.textContent = unique50 >= 50 ? '50 / 50 (All 50!)' : `${unique50} / 50`;
+    }
+  }
+
+  function recordVolvelleMade(stateCode) {
+    const stats = loadStats();
+    stats.count += 1;
+    if (stateCode && !stats.states.includes(stateCode)) stats.states.push(stateCode);
+    try {
+      localStorage.setItem(STATS_KEY, JSON.stringify(stats));
+    } catch (_) {}
+    renderCommunityStats();
+  }
+
+  function launchProduceShower(items, count = 22) {
+    const valid = (items || []).filter(it => it && (it.dataUrl || it.file));
+    if (!valid.length) return;
+    let layer = document.querySelector('.produce-confetti-layer');
+    if (!layer) {
+      layer = document.createElement('div');
+      layer.className = 'produce-confetti-layer';
+      document.body.appendChild(layer);
+    }
+    for (let i = 0; i < count; i++) {
+      const item = valid[i % valid.length];
+      const img = document.createElement('img');
+      img.src = item.dataUrl || item.file;
+      img.className = 'produce-confetti-piece';
+      img.style.left = `${4 + Math.random() * 92}vw`;
+      img.style.animationDelay = `${(Math.random() * 0.45).toFixed(2)}s`;
+      img.style.setProperty('--dur', `${(1.5 + Math.random() * 0.9).toFixed(2)}s`);
+      img.style.setProperty('--drift', `${Math.round((Math.random() - 0.5) * 140)}px`);
+      img.style.setProperty('--rot', `${Math.round((Math.random() - 0.5) * 520)}deg`);
+      layer.appendChild(img);
+      setTimeout(() => img.remove(), 2900);
+    }
+  }
+
   function moveItemToWheel(id) {
+    const wasSearching = state.searchQuery.trim().length > 0;
     if (!state.selectedIds.includes(id)) state.selectedIds.push(id);
+    if (wasSearching) {
+      const allItems = [...state.customItems, ...window.PRODUCE_CATALOG];
+      const found = allItems.find(i => i.id === id);
+      if (found) launchProduceShower([found], 18);
+    }
     renderProduceUI();
     renderWizardLivePreview();
   }
@@ -704,11 +770,12 @@
     el.btnOpenCustomModal.textContent = state.customItems.length >= MAX_CUSTOM_ITEMS ? 'Limit Reached (3/3)' : '+ Custom Item';
   }
 
-  // --- POINTER DRAG TO SPIN (FINAL VIEW) ---
+  // --- POINTER DRAG TO SPIN (FINAL VIEW + FAST-SPIN EASTER EGG) ---
   function setupWheelDrag() {
     let dragging = false;
-    let startPointerAngle = 0;
-    let startSpin = 0;
+    let lastPointerAngle = 0;
+    let cumulativeDrag = 0;
+    let showerTriggered = false;
 
     function getPointerAngle(evt) {
       const rect = el.wheel2dHost.getBoundingClientRect();
@@ -720,14 +787,30 @@
     el.wheel2dHost.addEventListener('pointerdown', evt => {
       if (spinAnimFrame) { cancelAnimationFrame(spinAnimFrame); spinAnimFrame = null; }
       dragging = true;
-      startPointerAngle = getPointerAngle(evt);
-      startSpin = state.spinAngle;
+      lastPointerAngle = getPointerAngle(evt);
+      cumulativeDrag = 0;
+      showerTriggered = false;
       el.wheel2dHost.setPointerCapture(evt.pointerId);
     });
 
     el.wheel2dHost.addEventListener('pointermove', evt => {
       if (!dragging) return;
-      state.spinAngle = startSpin - (getPointerAngle(evt) - startPointerAngle);
+      const cur = getPointerAngle(evt);
+      let step = cur - lastPointerAngle;
+      if (step > 180) step -= 360;
+      if (step < -180) step += 360;
+      lastPointerAngle = cur;
+      state.spinAngle -= step;
+      cumulativeDrag += Math.abs(step);
+
+      // Easter Egg: spin it really fast (2.5+ full rotations in one drag) -> fruit confetti!
+      if (cumulativeDrag >= 900 && !showerTriggered) {
+        showerTriggered = true;
+        const allItems = [...state.customItems, ...window.PRODUCE_CATALOG];
+        const selItems = allItems.filter(i => state.selectedIds.includes(i.id));
+        launchProduceShower(selItems.length ? selItems : allItems.slice(0, 12), 26);
+      }
+
       renderFinalWheelOnly();
     });
 
@@ -878,8 +961,9 @@
     el.btnStep2Next.addEventListener('click', () => setView('wizard', 3));
     el.btnStep3Back.addEventListener('click', () => setView('wizard', 2));
 
-    // SUBMIT ON STEP 3 -> CINEMATIC ISOMETRIC ASSEMBLY -> FLATTEN -> FINAL SPIN + TOAST!
+    // SUBMIT ON STEP 3 -> RECORD COUNTER + CINEMATIC ISOMETRIC ASSEMBLY -> FLATTEN -> SPIN!
     el.btnSubmitVolvelle.addEventListener('click', () => {
+      recordVolvelleMade(state.stateCode);
       playAssemblyTransition();
     });
 
@@ -1121,6 +1205,7 @@
 
   // --- BOOT ---
   initControls();
+  renderCommunityStats();
   renderSubregions();
   setupWheelDrag();
   bindEvents();
