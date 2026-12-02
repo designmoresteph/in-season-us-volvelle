@@ -679,27 +679,58 @@
     renderCommunityStats();
   }
 
-  function launchProduceShower(items, count = 22) {
+  function launchProduceShower(items, count = 42) {
     const valid = (items || []).filter(it => it && (it.dataUrl || it.file));
     if (!valid.length) return;
-    let layer = document.querySelector('.produce-confetti-layer');
+    let layer = document.getElementById('produce-confetti-layer');
     if (!layer) {
       layer = document.createElement('div');
-      layer.className = 'produce-confetti-layer';
+      layer.id = 'produce-confetti-layer';
+      Object.assign(layer.style, {
+        position: 'fixed',
+        inset: '0',
+        zIndex: '9999',
+        pointerEvents: 'none',
+        overflow: 'hidden'
+      });
       document.body.appendChild(layer);
     }
+
     for (let i = 0; i < count; i++) {
       const item = valid[i % valid.length];
       const img = document.createElement('img');
       img.src = item.dataUrl || item.file;
-      img.className = 'produce-confetti-piece';
-      img.style.left = `${4 + Math.random() * 92}vw`;
-      img.style.animationDelay = `${(Math.random() * 0.45).toFixed(2)}s`;
-      img.style.setProperty('--dur', `${(1.5 + Math.random() * 0.9).toFixed(2)}s`);
-      img.style.setProperty('--drift', `${Math.round((Math.random() - 0.5) * 140)}px`);
-      img.style.setProperty('--rot', `${Math.round((Math.random() - 0.5) * 520)}deg`);
+      const size = 44 + Math.round(Math.random() * 30);
+      const startX = 2 + Math.random() * 94;
+      const drift = Math.round((Math.random() - 0.5) * 180);
+      const rot = Math.round((Math.random() - 0.5) * 540);
+      const dur = 1600 + Math.round(Math.random() * 1100);
+      const delay = Math.round(Math.random() * 650);
+
+      Object.assign(img.style, {
+        position: 'absolute',
+        top: '-80px',
+        left: `${startX}vw`,
+        width: `${size}px`,
+        height: `${size}px`,
+        objectFit: 'contain',
+        willChange: 'transform, opacity'
+      });
       layer.appendChild(img);
-      setTimeout(() => img.remove(), 2900);
+
+      img.animate([
+        { transform: 'translate3d(0, 0, 0) rotate(0deg) scale(0.75)', opacity: 0 },
+        { transform: `translate3d(${Math.round(drift * 0.15)}px, 12vh, 0) rotate(${Math.round(rot * 0.15)}deg) scale(1)`, opacity: 1, offset: 0.12 },
+        { transform: `translate3d(${Math.round(drift * 0.85)}px, 92vh, 0) rotate(${Math.round(rot * 0.85)}deg) scale(1.05)`, opacity: 1, offset: 0.88 },
+        { transform: `translate3d(${drift}px, 112vh, 0) rotate(${rot}deg) scale(0.95)`, opacity: 0 }
+      ], {
+        duration: dur,
+        delay,
+        easing: 'cubic-bezier(0.22, 0.65, 0.36, 1)',
+        fill: 'forwards'
+      });
+
+      setTimeout(() => img.remove(), dur + delay + 150);
     }
   }
 
@@ -709,7 +740,7 @@
     if (wasSearching) {
       const allItems = [...state.customItems, ...window.PRODUCE_CATALOG];
       const found = allItems.find(i => i.id === id);
-      if (found) launchProduceShower([found], 18);
+      if (found) launchProduceShower([found], 42);
     }
     renderProduceUI();
     renderWizardLivePreview();
@@ -803,12 +834,12 @@
       state.spinAngle -= step;
       cumulativeDrag += Math.abs(step);
 
-      // Easter Egg: spin it really fast (2.5+ full rotations in one drag) -> fruit confetti!
-      if (cumulativeDrag >= 900 && !showerTriggered) {
+      // Easter Egg: spin it really fast (1.5+ full rotations in one drag) -> big fruit confetti shower!
+      if (cumulativeDrag >= 540 && !showerTriggered) {
         showerTriggered = true;
         const allItems = [...state.customItems, ...window.PRODUCE_CATALOG];
         const selItems = allItems.filter(i => state.selectedIds.includes(i.id));
-        launchProduceShower(selItems.length ? selItems : allItems.slice(0, 12), 26);
+        launchProduceShower(selItems.length ? selItems : allItems.slice(0, 14), 48);
       }
 
       renderFinalWheelOnly();
