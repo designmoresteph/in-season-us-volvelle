@@ -56,62 +56,87 @@ window.VolvelleEngine = (function () {
     return map;
   }
 
-  // Compute the 12-month harvest calendar for a US state with Include / Exclude / Custom overrides
+  // Pick a balanced starter basket of 8 signature fruits + 8 signature vegetables for a state
+  function getStarterBasket(stateCode, regionOverride) {
+    const st = window.US_STATES_BY_CODE[stateCode] || window.US_STATES_BY_CODE.CA;
+    const regionKey = regionOverride || st.region;
+    const baseCal = window.REGIONAL_CALENDARS[regionKey] || window.REGIONAL_CALENDARS.california;
+    const freq = {};
+    baseCal.forEach(monthList => {
+      (monthList || []).slice(0, 10).forEach((id, rank) => {
+        if (!window.PRODUCE_BY_ID[id]) return;
+        freq[id] = (freq[id] || 0) + (12 - rank);
+      });
+    });
+    const ranked = Object.keys(freq).sort((a, b) => freq[b] - freq[a]);
+    const fruits = ranked.filter(id => window.PRODUCE_BY_ID[id].type === 'fruit').slice(0, 8);
+    const veggies = ranked.filter(id => window.PRODUCE_BY_ID[id].type !== 'fruit').slice(0, 8);
+    return [...fruits, ...veggies];
+  }
+
+  // Compute the 12-month harvest calendar for a US state
+  // When config.selectedIds is provided, shows ONLY the user's chosen produce in their authentic harvest months
   function computeCalendar(config) {
     const st = window.US_STATES_BY_CODE[config.stateCode] || window.US_STATES_BY_CODE.CA;
     const regionKey = config.regionOverride || st.region;
     const baseCal = window.REGIONAL_CALENDARS[regionKey] || window.REGIONAL_CALENDARS.california;
     const catalogMap = getCatalogMap(config.customItems);
+
+    // Basket-driven mode (Step 2 interactive curation: starts with 8 fruits + 8 veggies, user adds/removes freely)
+    if (Array.isArray(config.selectedIds)) {
+      const selSet = new Set(config.selectedIds.filter(id => catalogMap[id]));
+      return window.MONTH_NAMES.map((monthName, mIdx) => {
+        const chosen = [];
+        const seen = new Set();
+        const add = (id) => {
+          if (!id || seen.has(id) || !selSet.has(id) || !catalogMap[id] || chosen.length >= 10) return;
+          seen.add(id);
+          chosen.push(catalogMap[id]);
+        };
+        // Prioritize state's authentic regional timing first, then catalog peak months
+        (baseCal[mIdx] || []).forEach(add);
+        [...selSet].forEach(id => {
+          const item = catalogMap[id];
+          if (item && Array.isArray(item.months) && item.months.includes(mIdx)) add(id);
+        });
+        chosen.sort((a, b) => (a.type === b.type ? 0 : a.type === 'fruit' ? -1 : 1));
+        return { month: monthName, monthIdx: mIdx, items: chosen.slice(0, 10) };
+      });
+    }
+
+    // Full-year fallback mode (e.g. print.html direct state load)
     const excludeSet = new Set(config.excludeIds || []);
     const includeIds = (config.includeIds || []).filter(id => !excludeSet.has(id) && catalogMap[id]);
     const customIds = (config.customItems || []).map(c => c.id).filter(id => !excludeSet.has(id));
     const priorityIds = [...customIds, ...includeIds];
-
     const allCatalogIds = [...Object.keys(catalogMap)].filter(id => !excludeSet.has(id));
 
     return window.MONTH_NAMES.map((monthName, mIdx) => {
       const chosen = [];
       const seen = new Set();
-
       const addIfValid = (id) => {
         if (!id || seen.has(id) || excludeSet.has(id) || !catalogMap[id]) return;
         seen.add(id);
         chosen.push(catalogMap[id]);
       };
 
-      // 1. Inject custom & user-included produce whose peak months include this month
       priorityIds.forEach(id => {
         const item = catalogMap[id];
         if (item && Array.isArray(item.months) && item.months.includes(mIdx) && chosen.length < 10) {
           addIfValid(id);
         }
       });
-
-      // 2. Fill from state's authentic regional calendar for this month
-      (baseCal[mIdx] || []).forEach(id => {
-        if (chosen.length < 10) addIfValid(id);
-      });
-
-      // 3. Fallback: any other non-excluded produce in season this month
+      (baseCal[mIdx] || []).forEach(id => { if (chosen.length < 10) addIfValid(id); });
       if (chosen.length < 10) {
         allCatalogIds.forEach(id => {
           const item = catalogMap[id];
-          if (chosen.length < 10 && item && item.months && item.months.includes(mIdx)) {
-            addIfValid(id);
-          }
+          if (chosen.length < 10 && item && item.months && item.months.includes(mIdx)) addIfValid(id);
         });
       }
-
-      // 4. Final safety fill so every wedge always has a full 10-item 4·3·2·1 pyramid
       if (chosen.length < 10) {
-        allCatalogIds.forEach(id => {
-          if (chosen.length < 10) addIfValid(id);
-        });
+        allCatalogIds.forEach(id => { if (chosen.length < 10) addIfValid(id); });
       }
-
-      // Sort gently so fruits sit toward outer rows (4-3) and veggies toward inner rows (2-1)
       chosen.sort((a, b) => (a.type === b.type ? 0 : a.type === 'fruit' ? -1 : 1));
-
       return { month: monthName, monthIdx: mIdx, items: chosen.slice(0, 10) };
     });
   }
@@ -404,6 +429,7 @@ window.VolvelleEngine = (function () {
   }
 
   return {
+    getStarterBasket,
     computeCalendar,
     renderComposite2DSVG,
     renderLayerSVG,

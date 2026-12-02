@@ -124,6 +124,7 @@
     coverSubtitle: '',
     coverColor: '#435E35',
     factLines: [],
+    selectedIds: [],
     includeIds: [],
     excludeIds: [],
     customItems: [],
@@ -486,13 +487,12 @@
     if (el.finalTitle) el.finalTitle.textContent = `In Season — ${label}`;
 
     const palette = window.COVER_PALETTES.find(p => p.hex === state.coverColor);
-    const incCount = state.includeIds.length;
-    const excCount = state.excludeIds.length;
+    const totalSelected = state.selectedIds.length;
     el.finalSummaryList.innerHTML = `
       <div class="final-summary-row"><span>State</span><span>${st.name} (${st.code})</span></div>
       <div class="final-summary-row"><span>Cover Label</span><span>${label.toUpperCase()}</span></div>
       <div class="final-summary-row"><span>Cardstock Color</span><span>${palette ? palette.name : state.coverColor}</span></div>
-      <div class="final-summary-row"><span>Produce Tweaks</span><span>+${incCount} included · &minus;${excCount} excluded</span></div>
+      <div class="final-summary-row"><span>Selected Produce</span><span>${totalSelected} fruits &amp; vegetables</span></div>
       <div class="final-summary-row"><span>Print Size</span><span>8.5&Prime; &times; 11&Prime; (3 pages, 1:1 scale)</span></div>
     `;
 
@@ -604,10 +604,12 @@
     if (!sub) return;
     state.subregionId = sub.id;
     state.regionOverride = sub.region;
+    state.selectedIds = window.VolvelleEngine.getStarterBasket(state.stateCode, sub.region);
     if (!state.cityName) state.coverSubtitle = sub.subtitle;
     state.factLines = [...sub.fact];
     el.coverFactInput.value = state.factLines.join('\n');
     renderSubregions();
+    renderProduceUI();
     renderWizardLivePreview();
   }
 
@@ -618,7 +620,6 @@
     state.cityName = '';
     state.cityPin = null;
     if (el.cityInput) el.cityInput.value = '';
-    if (el.cityPinStatus) el.cityPinStatus.textContent = 'Adds a pinpoint dot to your state map on the cover.';
     const subs = window.STATE_SUBREGIONS && window.STATE_SUBREGIONS[code];
     if (subs && subs.length) {
       state.subregionId = subs[0].id;
@@ -631,6 +632,7 @@
       state.coverSubtitle = (st.subtitle || st.name).toUpperCase();
       state.factLines = [...st.fact];
     }
+    state.selectedIds = window.VolvelleEngine.getStarterBasket(code, state.regionOverride);
     el.stateSelect.value = code;
     el.coverFactInput.value = state.factLines.join('\n');
     syncStep1Availability();
@@ -640,67 +642,61 @@
     renderWizardLivePreview();
   }
 
-  // --- TWO-ZONE FARMERS' MARKET BASKET UI (ON YOUR WHEEL vs NOT ON YOUR WHEEL) ---
+  // --- TWO-ZONE FARMERS' MARKET BASKET UI (STARTS WITH 8 FRUITS + 8 VEGGIES) ---
   function moveItemToWheel(id) {
-    state.excludeIds = state.excludeIds.filter(x => x !== id);
-    if (!state.includeIds.includes(id)) state.includeIds.push(id);
+    if (!state.selectedIds.includes(id)) state.selectedIds.push(id);
     renderProduceUI();
     renderWizardLivePreview();
   }
 
   function removeItemFromWheel(id) {
-    state.includeIds = state.includeIds.filter(x => x !== id);
-    if (!state.excludeIds.includes(id)) state.excludeIds.push(id);
+    state.selectedIds = state.selectedIds.filter(x => x !== id);
     renderProduceUI();
     renderWizardLivePreview();
   }
 
-  function renderPillMarkup(item, isOnWheel, isPinned, isExcluded) {
+  function renderPillMarkup(item, isOnWheel) {
     const src = item.dataUrl || item.file;
     const thumb = src
       ? `<img src="${src}" alt="" loading="lazy" />`
       : `<span class="pill-badge-mini">${item.name.slice(0, 2).toUpperCase()}</span>`;
-    const cls = `produce-pill ${isPinned ? 'is-pinned' : ''} ${isExcluded ? 'is-excluded' : ''}`;
     const actionIcon = isOnWheel ? '&times;' : '+';
     const actionAttr = isOnWheel ? `data-remove-wheel="${item.id}"` : `data-add-wheel="${item.id}"`;
     const title = isOnWheel ? 'Click or drag down to remove from your wheel' : 'Click or drag up to add to your wheel';
-    return `<button type="button" class="${cls}" draggable="true" data-drag-id="${item.id}" data-drag-from="${isOnWheel ? 'on' : 'off'}" ${actionAttr} title="${title}">${thumb}<span>${item.name}</span><span class="pill-action-icon">${actionIcon}</span></button>`;
+    return `<button type="button" class="produce-pill" draggable="true" data-drag-id="${item.id}" data-drag-from="${isOnWheel ? 'on' : 'off'}" ${actionAttr} title="${title}">${thumb}<span>${item.name}</span><span class="pill-action-icon">${actionIcon}</span></button>`;
   }
 
   function renderProduceUI() {
     const allItems = [...state.customItems, ...window.PRODUCE_CATALOG];
-    const incSet = new Set(state.includeIds);
-    const excSet = new Set(state.excludeIds);
+    const selSet = new Set(state.selectedIds);
 
-    // Compute exact unique items currently appearing across this state's 12 months
-    const cal = window.VolvelleEngine.computeCalendar(state);
-    const onMap = new Map();
-    cal.forEach(m => m.items.forEach(it => { if (!onMap.has(it.id)) onMap.set(it.id, it); }));
+    const onFruits = allItems.filter(i => selSet.has(i.id) && i.type === 'fruit').sort((a, b) => a.name.localeCompare(b.name));
+    const onVeggies = allItems.filter(i => selSet.has(i.id) && i.type !== 'fruit').sort((a, b) => a.name.localeCompare(b.name));
 
-    const onFruits = [...onMap.values()].filter(i => i.type === 'fruit').sort((a, b) => a.name.localeCompare(b.name));
-    const onVeggies = [...onMap.values()].filter(i => i.type !== 'fruit').sort((a, b) => a.name.localeCompare(b.name));
-
-    el.onWheelCount.textContent = `${onMap.size} ON WHEEL`;
+    el.onWheelCount.textContent = `${onFruits.length + onVeggies.length} ON WHEEL`;
     el.onFruitsCount.textContent = String(onFruits.length);
     el.onVeggiesCount.textContent = String(onVeggies.length);
 
-    el.pileOnFruits.innerHTML = onFruits.map(i => renderPillMarkup(i, true, incSet.has(i.id), false)).join('');
-    el.pileOnVeggies.innerHTML = onVeggies.map(i => renderPillMarkup(i, true, incSet.has(i.id), false)).join('');
+    const fruitPlaceholder = `<span class="empty-slot-pill">+ add fruit</span>`;
+    const vegPlaceholder = `<span class="empty-slot-pill">+ add veg</span>`;
 
-    // Everything NOT currently on the wheel (filtered by search + All/Fruits/Veg)
+    el.pileOnFruits.innerHTML = onFruits.map(i => renderPillMarkup(i, true)).join('') + fruitPlaceholder;
+    el.pileOnVeggies.innerHTML = onVeggies.map(i => renderPillMarkup(i, true)).join('') + vegPlaceholder;
+
+    // Everything NOT currently in selectedIds
     const q = state.searchQuery.trim().toLowerCase();
     const offItems = allItems
-      .filter(i => !onMap.has(i.id))
+      .filter(i => !selSet.has(i.id))
       .filter(i => state.filterType === 'all' || i.type === state.filterType)
       .filter(i => !q || i.name.toLowerCase().includes(q))
       .sort((a, b) => a.name.localeCompare(b.name));
 
-    el.offWheelCount.textContent = `${allItems.length - onMap.size} AVAILABLE`;
+    el.offWheelCount.textContent = `${allItems.length - selSet.size} AVAILABLE`;
 
     if (!offItems.length) {
       el.pileOffWheel.innerHTML = `<div style="padding:10px;color:#6B6B68;font-size:12px;">No matching items in tray. Try <strong>+ Custom Item</strong> below.</div>`;
     } else {
-      el.pileOffWheel.innerHTML = offItems.map(i => renderPillMarkup(i, false, false, excSet.has(i.id))).join('');
+      el.pileOffWheel.innerHTML = offItems.map(i => renderPillMarkup(i, false)).join('');
     }
 
     el.customCountLabel.textContent = `${state.customItems.length}/${MAX_CUSTOM_ITEMS}`;
@@ -1116,7 +1112,7 @@
         months: [...modalDraftMonths].sort((a, b) => a - b),
         isCustom: true
       });
-      state.includeIds.push(id);
+      state.selectedIds.push(id);
       closeCustomModal();
       renderProduceUI();
       renderWizardLivePreview();
