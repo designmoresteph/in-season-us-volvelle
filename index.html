@@ -169,24 +169,16 @@
               <select id="state-select" class="select-input"></select>
             </div>
 
-            <div class="quick-states" id="quick-states">
-              <button type="button" class="chip-btn" data-state="CA">California</button>
-              <button type="button" class="chip-btn" data-state="NY">New York</button>
-              <button type="button" class="chip-btn" data-state="WA">Washington</button>
-              <button type="button" class="chip-btn" data-state="TX">Texas</button>
-              <button type="button" class="chip-btn" data-state="VT">Vermont</button>
-              <button type="button" class="chip-btn" data-state="FL">Florida</button>
-            </div>
-
             <div class="field-group" id="subregion-group" style="display:none; margin-top:16px;">
-              <span class="field-label">CLIMATE REGION SPLIT</span>
+              <span class="field-label">CLIMATE REGION</span>
               <div class="quick-states" id="subregion-pills" style="margin-top:0;"></div>
             </div>
 
-            <div class="field-group" style="margin-top:18px;">
-              <label for="cover-subtitle-input" class="field-label">OPTIONAL CITY OR REGION LABEL ON COVER</label>
-              <input type="text" id="cover-subtitle-input" class="text-input" maxlength="28" placeholder="Type your city (e.g. SAN FRANCISCO, AUSTIN, TX)..." />
-              <span class="field-helper">Watch it type live onto your cover on the right.</span>
+            <div class="field-group" style="margin-top:16px;">
+              <label for="city-input" class="field-label">YOUR CITY (OPTIONAL)</label>
+              <input type="text" id="city-input" list="state-cities-list" class="text-input" maxlength="28" placeholder="e.g. San Francisco, Austin, Brooklyn" autocomplete="off" />
+              <datalist id="state-cities-list"></datalist>
+              <span class="field-helper" id="city-pin-status">Adds a pinpoint dot to your state map on the cover.</span>
             </div>
 
             <div class="wizard-nav-row">

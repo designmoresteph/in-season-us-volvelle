@@ -118,6 +118,8 @@
     stateCode: 'CA',
     subregionId: 'norcal',
     regionOverride: 'california',
+    cityName: '',
+    cityPin: null,
     coverSubtitle: 'NORTHERN CALIFORNIA',
     coverColor: '#435E35',
     factLines: [...window.US_STATES_BY_CODE.CA.fact],
@@ -176,8 +178,9 @@
     stateSelect: document.getElementById('state-select'),
     subregionGroup: document.getElementById('subregion-group'),
     subregionPills: document.getElementById('subregion-pills'),
-    quickStates: document.getElementById('quick-states'),
-    coverSubtitleInput: document.getElementById('cover-subtitle-input'),
+    cityInput: document.getElementById('city-input'),
+    stateCitiesList: document.getElementById('state-cities-list'),
+    cityPinStatus: document.getElementById('city-pin-status'),
     produceSearch: document.getElementById('produce-search'),
     produceList: document.getElementById('produce-list'),
     overrideSummary: document.getElementById('override-summary'),
@@ -426,8 +429,8 @@
       </button>
     `).join('');
 
-    el.coverSubtitleInput.value = state.coverSubtitle;
     el.coverFactInput.value = state.factLines.join('\n');
+    renderStateCitiesDatalist();
 
     el.monthStrip.innerHTML = window.MONTH_NAMES.map((m, i) =>
       `<button type="button" class="month-btn" data-m="${i}">${m.slice(0, 3)}</button>`
@@ -457,10 +460,43 @@
     `).join('');
   }
 
-  function highlightQuickStates() {
-    el.quickStates.querySelectorAll('.chip-btn').forEach(btn => {
-      btn.classList.toggle('is-active', btn.dataset.state === state.stateCode);
-    });
+  function renderStateCitiesDatalist() {
+    const cities = (window.US_CITIES && window.US_CITIES[state.stateCode]) || [];
+    if (el.stateCitiesList) {
+      el.stateCitiesList.innerHTML = cities.map(([name]) => `<option value="${name}"></option>`).join('');
+    }
+    if (el.cityInput && cities.length) {
+      const sample = cities.slice(0, 3).map(c => c[0]).join(', ');
+      el.cityInput.placeholder = `e.g. ${sample}`;
+    }
+  }
+
+  function updateCityInput(raw) {
+    const val = String(raw || '').trim();
+    state.cityName = val;
+    const st = window.US_STATES_BY_CODE[state.stateCode] || window.US_STATES_BY_CODE.CA;
+    const subs = window.STATE_SUBREGIONS && window.STATE_SUBREGIONS[state.stateCode];
+    const activeSub = subs && subs.find(s => s.id === state.subregionId);
+    const defaultLabel = (activeSub ? activeSub.subtitle : (st.subtitle || st.name)).toUpperCase();
+
+    if (!val) {
+      state.cityPin = null;
+      state.coverSubtitle = defaultLabel;
+      if (el.cityPinStatus) el.cityPinStatus.textContent = 'Adds a pinpoint dot to your state map on the cover.';
+    } else {
+      state.coverSubtitle = `${val.toUpperCase()}, ${st.code}`;
+      const cities = (window.US_CITIES && window.US_CITIES[state.stateCode]) || [];
+      const low = val.toLowerCase();
+      const match = cities.find(([name]) => name.toLowerCase() === low || name.toLowerCase().startsWith(low));
+      if (match) {
+        state.cityPin = { name: match[0], lat: match[1], lon: match[2] };
+        if (el.cityPinStatus) el.cityPinStatus.textContent = `Pinned ${match[0]} on your ${st.name} map ✓`;
+      } else {
+        state.cityPin = null;
+        if (el.cityPinStatus) el.cityPinStatus.textContent = `Showing "${val.toUpperCase()}, ${st.code}" on your cover.`;
+      }
+    }
+    renderWizardLivePreview();
   }
 
   function selectSubregion(subId) {
@@ -469,9 +505,8 @@
     if (!sub) return;
     state.subregionId = sub.id;
     state.regionOverride = sub.region;
-    state.coverSubtitle = sub.subtitle;
+    if (!state.cityName) state.coverSubtitle = sub.subtitle;
     state.factLines = [...sub.fact];
-    el.coverSubtitleInput.value = state.coverSubtitle;
     el.coverFactInput.value = state.factLines.join('\n');
     renderSubregions();
     renderWizardLivePreview();
@@ -481,6 +516,10 @@
     const st = window.US_STATES_BY_CODE[code];
     if (!st) return;
     state.stateCode = code;
+    state.cityName = '';
+    state.cityPin = null;
+    if (el.cityInput) el.cityInput.value = '';
+    if (el.cityPinStatus) el.cityPinStatus.textContent = 'Adds a pinpoint dot to your state map on the cover.';
     const subs = window.STATE_SUBREGIONS && window.STATE_SUBREGIONS[code];
     if (subs && subs.length) {
       state.subregionId = subs[0].id;
@@ -494,9 +533,8 @@
       state.factLines = [...st.fact];
     }
     el.stateSelect.value = code;
-    el.coverSubtitleInput.value = state.coverSubtitle;
     el.coverFactInput.value = state.factLines.join('\n');
-    highlightQuickStates();
+    renderStateCitiesDatalist();
     renderSubregions();
     renderWizardLivePreview();
   }
@@ -745,26 +783,21 @@
 
     // Step 1 controls
     el.stateSelect.addEventListener('change', e => selectUSState(e.target.value));
-    el.quickStates.addEventListener('click', e => {
-      const btn = e.target.closest('[data-state]');
-      if (btn) selectUSState(btn.dataset.state);
-    });
     el.subregionPills.addEventListener('click', e => {
       const btn = e.target.closest('[data-subregion]');
       if (btn) selectSubregion(btn.dataset.subregion);
     });
 
-    el.coverSubtitleInput.addEventListener('focus', () => {
+    el.cityInput.addEventListener('focus', () => {
       state.isTypingCity = true;
       renderWizardLivePreview();
     });
-    el.coverSubtitleInput.addEventListener('blur', () => {
+    el.cityInput.addEventListener('blur', () => {
       state.isTypingCity = false;
       renderWizardLivePreview();
     });
-    el.coverSubtitleInput.addEventListener('input', e => {
-      state.coverSubtitle = e.target.value;
-      renderWizardLivePreview();
+    el.cityInput.addEventListener('input', e => {
+      updateCityInput(e.target.value);
     });
 
     // Step 2 controls
@@ -951,7 +984,6 @@
 
   // --- BOOT ---
   initControls();
-  highlightQuickStates();
   renderSubregions();
   setupWheelDrag();
   bindEvents();

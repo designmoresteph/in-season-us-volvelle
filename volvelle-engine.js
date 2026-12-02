@@ -214,14 +214,29 @@ window.VolvelleEngine = (function () {
     const cutDash = isPrint && printOpts?.cutlines !== false ? 'stroke-dasharray="5 3"' : '';
     const hatchFill = isPrint && printOpts?.hatch !== false ? `url(#${hatchId})` : 'none';
 
-    // State emblem on left (CA gets custom Nano Banana linocut map; all other 49 states + DC get crisp cream vector outline + state code)
-    const stateEmblem = (st.useNanoMap && config.stateCode === 'CA')
+    // Compute exact projected city pin coordinates on the 0..100 state outline if a city is entered
+    let cityPinSvg = '';
+    if (config.cityPin && window.STATE_PROJ && window.STATE_PROJ[st.code]) {
+      const [cosLat, minX, minY, scale, ox, oy] = window.STATE_PROJ[st.code];
+      const px = ox + (config.cityPin.lon * cosLat - minX) * scale;
+      const py = oy + (-config.cityPin.lat - minY) * scale;
+      cityPinSvg = `
+        <g class="city-map-pin" transform="translate(${px.toFixed(1)}, ${py.toFixed(1)})">
+          <circle cx="0" cy="0" r="3.6" fill="none" stroke="#F9F7EB" stroke-width="1.15" opacity="0.9"/>
+          <circle cx="0" cy="0" r="1.7" fill="#F9F7EB"/>
+        </g>`;
+    }
+
+    // State emblem on left (CA without a custom city pin uses the custom Nano Banana linocut map;
+    // all other states or any state with a city pin render the exact Census SVG outline + bullseye dot)
+    const stateEmblem = (st.useNanoMap && config.stateCode === 'CA' && !config.cityPin)
       ? `<g transform="translate(-112, -20) scale(0.8)">
            <image href="assets/nano-produce/california_map_nano.png" x="-52" y="-62" width="106" height="124" preserveAspectRatio="xMidYMid meet"/>
          </g>`
       : `<g transform="translate(-112, -20)">
            <g transform="translate(-44, -44) scale(0.88)">
              <path d="${st.path}" fill="#F9F7EB" fill-opacity="0.09" stroke="#F9F7EB" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round"/>
+             ${cityPinSvg}
            </g>
          </g>`;
 
