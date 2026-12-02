@@ -1,7 +1,7 @@
 # PROMPT.md — Make Your Own Seasonal Harvest Volvelle (Conversational Agent Guide)
 
 > **For AI Coding Agents & Chat:**
-> When a user opens this repository and asks to make their own seasonal volvelle, **follow the Conversational Flow below step by step**. Ask one short, friendly question at a time so the experience feels effortless in chat, then customize the code, generate any missing **Nano Banana 3** illustrations or custom state map, and export their **1:1 `8.5" × 11"` printable PDF**.
+> When a user opens this repository and asks to make their own seasonal volvelle, **follow the Conversational Flow below step by step**. Ask one short, friendly question at a time so the experience feels effortless in chat, then customize the code, generate any missing **Nano Banana** illustrations or custom state map, and export their **1:1 `8.5" × 11"` printable PDF**.
 
 ---
 
@@ -22,14 +22,14 @@ Next, show a quick preview of a couple peak months for their city and ask:
 
 - **Exclude list:** Remove every disliked/allergic item from all 12 months and backfill with the next-best local in-season produce so every month keeps a complete **10-item `4 · 3 · 2 · 1` pyramid**.
 - **Include list:** Check [`assets/nano-produce/`](./assets/nano-produce) first—**115 fruits & vegetables** are already illustrated and ready to use!
-- **Missing local produce?** If the user asks for something not in the 115 bundled sprites (e.g., *Pawpaw*, *Ramps*, *Hatch Chile*, *Fiddlehead Fern*, *Marionberry*), generate it using the **Nano Banana 3 Produce Prompt** in Part 2 below (keep custom generations to ~1–3 items unless they ask for more), isolate onto a transparent PNG, and save into `assets/nano-produce/`.
+- **Missing local produce?** If the user asks for something not in the 115 bundled sprites (e.g., *Pawpaw*, *Ramps*, *Hatch Chile*, *Fiddlehead Fern*, *Marionberry*), generate it using the **Nano Banana Produce Prompt** in Part 2 below (keep custom generations to ~1–3 items unless they ask for more), isolate onto a transparent PNG, and save into `assets/nano-produce/`.
 
 ### Step 3 — Ask for Cover Color & Optional Custom State Map
 Next, ask:
-> **"What cover cardstock color would you like? You can pick one of our 5 matte classics—Olive Forest (`#435E35`), Terracotta (`#8E4433`), Coastal Navy (`#263B4D`), Fig Plum (`#563440`), or Charcoal (`#232321`)—or give me any hex color. Want me to also generate a hand-drawn Nano Banana 3 linocut map of your state with a pin on your city?"**
+> **"What cover cardstock color would you like? You can pick one of our 5 matte classics—Olive Forest (`#435E35`), Terracotta (`#8E4433`), Coastal Navy (`#263B4D`), Fig Plum (`#563440`), or Charcoal (`#232321`)—or give me any hex color. Want me to also generate a hand-drawn Nano Banana linocut map of your state with a pin on your city?"**
 
 - Apply their chosen cover color to both the top cover disc and the base wheel's hairline dividers & month labels.
-- If they want a custom **Nano Banana 3 linocut state map** (like `assets/nano-produce/california_map_nano.png`), generate it using the **Nano Banana 3 State Map Prompt** in Part 2 below, remove the background to transparent cream linework (`#F9F7EB`), and wire it into `volvelle-engine.js`.
+- If they want a custom **Nano Banana linocut state map** (like `assets/nano-produce/california_map_nano.png`), generate it using the **Nano Banana State Map Prompt** in Part 2 below, remove the background to transparent cream linework (`#F9F7EB`), and wire it into `volvelle-engine.js`.
 
 ### Step 4 — Build, Preview & Export Their 1:1 Printable PDF
 1. Update the default config in `app.js` (and `data/produce-data.js` if new sprites or a custom map were added).
@@ -38,17 +38,17 @@ Next, ask:
 
 ---
 
-## Part 2: Nano Banana 3 (Gemini Image) Prompts
+## Part 2: Nano Banana (Gemini Image) Prompts
 
 ### A. Single Produce Illustration (Matches All 115 Bundled Sprites)
-Use this exact prompt in **Nano Banana 3** whenever generating a new fruit or vegetable so it blends seamlessly with the 115 existing illustrations in `assets/nano-produce/`:
+Use this exact prompt in **Nano Banana** whenever generating a new fruit or vegetable so it blends seamlessly with the 115 existing illustrations in `assets/nano-produce/`:
 
 ```text
 Side-profile botanical risograph and speckled gouache illustration of a single fresh [PRODUCE NAME], centered upright, warm matte botanical print ink texture, soft natural shading, clean crisp silhouette, isolated on a pure flat solid white (#FFFFFF) background, no cast shadow, no border, no text, no labels, editorial farmers-market almanac illustration style.
 ```
 
 **Background Removal (Mandatory):**
-Never place a white box behind a sprite on the cream (`#F9F7EB`) wheel! Isolate the illustration onto a **100% transparent `256 × 256` PNG** (via Nano Banana 3 object isolation / semantic segmentation layer, or via `ffmpeg` / Python `colorkey` flood-fill from the white corners):
+Never place a white box behind a sprite on the cream (`#F9F7EB`) wheel! Isolate the illustration onto a **100% transparent `256 × 256` PNG** (via Nano Banana object isolation / semantic segmentation layer, or via `ffmpeg` / Python `colorkey` flood-fill from the white corners):
 
 ```bash
 # Quick transparent PNG cleanup from pure white background using ffmpeg

@@ -4,7 +4,7 @@
   <img src="assets/california-harvest-isometric-transparent.gif" alt="In Season isometric paper volvelle assembling and spinning" width="420" />
 </p>
 
-An open-source, printable **paper volvelle** (a 13th-century rotating analog paper computer) showing what fruits and vegetables are in season in your U.S. city each month—illustrated with **115 bespoke Nano Banana 3 botanical risograph sprites** and engineered to print at exact **1:1 scale on `8.5" × 11"` US Letter cardstock**.
+An open-source, printable **paper volvelle** (a 13th-century rotating analog paper computer) showing what fruits and vegetables are in season in your U.S. city each month—illustrated with **115 bespoke Nano Banana botanical risograph sprites** and engineered to print at exact **1:1 scale on `8.5" × 11"` US Letter cardstock**.
 
 ---
 
@@ -34,7 +34,7 @@ Open this repository in **Google Antigravity** (or any AI coding agent) and past
 The agent will walk you through the whole experience in chat:
 1. Ask for your **U.S. city** (to tailor your local climate harvest calendar, cover state outline, city pin, and local *"Did You Know?"* fact).
 2. Ask which **fruits & vegetables you love** (to include) or **dislike / are allergic to** (to exclude).
-3. Use our **115 bundled Nano Banana 3 illustrations**—and generate matching new produce sprites or a custom linocut state map with **Nano Banana 3** if needed.
+3. Use our **115 bundled Nano Banana illustrations**—and generate matching new produce sprites or a custom linocut state map with **Nano Banana** if needed.
 4. Let you pick your **cover cardstock color** and export your **3-page 1:1 `8.5" × 11"` printable PDF**.
 
 ---
@@ -57,7 +57,7 @@ python3 -m http.server 8000
 
 | Path | Description |
 | :--- | :--- |
-| [`PROMPT.md`](./PROMPT.md) | **Master conversational agent guide** + all **Nano Banana 3** prompts (produce sprites, custom state linocut maps), color palettes, and 1:1 PDF export instructions |
+| [`PROMPT.md`](./PROMPT.md) | **Master conversational agent guide** + all **Nano Banana** prompts (produce sprites, custom state linocut maps), color palettes, and 1:1 PDF export instructions |
 | [`index.html`](./index.html) | Interactive 2D / 3D isometric web volvelle maker + Include/Exclude produce picker |
 | [`print.html`](./print.html) | **Easy 1:1 Print PDF page** — instant 3-page `8.5" × 11"` cardstock print sheets for any U.S. state |
 | [`In-Season-Northern-California-Volvelle-Print.pdf`](./In-Season-Northern-California-Volvelle-Print.pdf) | Ready-to-print 3-page 1:1 sample PDF (`Ø 8.40"` base / `Ø 7.95"` cover) |
@@ -79,4 +79,4 @@ python3 -m http.server 8000
 
 ---
 
-Made with **Google Antigravity** × **Nano Banana 3**.
+Made with **Google Antigravity** × **Nano Banana**.
