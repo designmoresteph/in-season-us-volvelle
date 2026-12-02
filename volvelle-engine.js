@@ -219,11 +219,10 @@ window.VolvelleEngine = (function () {
       ? `<g transform="translate(-112, -20) scale(0.8)">
            <image href="assets/nano-produce/california_map_nano.png" x="-52" y="-62" width="106" height="124" preserveAspectRatio="xMidYMid meet"/>
          </g>`
-      : `<g transform="translate(-112, -24)">
+      : `<g transform="translate(-112, -20)">
            <g transform="translate(-44, -44) scale(0.88)">
              <path d="${st.path}" fill="#F9F7EB" fill-opacity="0.09" stroke="#F9F7EB" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round"/>
            </g>
-           <text x="0" y="49" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="5.6" font-weight="600" fill="#F9F7EB" fill-opacity="0.82" letter-spacing="0.14em">${esc(st.code)} · U.S.A.</text>
          </g>`;
 
     const factSvg = factLines.slice(0, 4).map((line, i) =>
