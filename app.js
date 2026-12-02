@@ -376,37 +376,39 @@
     // Reset all animation states
     el.theaterStack.classList.remove('is-flat');
     el.theaterBase.classList.remove('is-in');
-    el.theaterTop.classList.remove('is-in');
+    el.theaterTop.classList.remove('is-hovering', 'is-in');
     el.theaterPin.classList.remove('is-in');
-    el.theaterCaption.textContent = 'PLACING YOUR 12-MONTH HARVEST WHEEL...';
-    el.theaterCaption.style.opacity = '1';
+    el.theaterCaption.style.opacity = '0';
 
     // Show full-screen clean white theater (clears Step 3 text)
     el.assemblyTheater.classList.add('is-active');
     el.assemblyTheater.setAttribute('aria-hidden', 'false');
 
-    // Beat 1: Bottom harvest wheel rises in isometric view
+    // Beat 1: Bottom harvest wheel rises into isometric view
     setTimeout(() => {
       el.theaterBase.classList.add('is-in');
-    }, 120);
+    }, 100);
 
-    // Beat 2: Top cover plate lowers onto the wheel
+    // Beat 2a: Top cover plate appears floating high above in 3D isometric space
     setTimeout(() => {
-      el.theaterCaption.textContent = 'ALIGNING YOUR DIE-CUT COVER...';
+      el.theaterTop.classList.add('is-hovering');
+    }, 520);
+
+    // Beat 2b: Top cover plate visibly drops straight down onto the base wheel
+    setTimeout(() => {
+      el.theaterTop.classList.remove('is-hovering');
       el.theaterTop.classList.add('is-in');
-    }, 680);
+    }, 920);
 
-    // Beat 3: Brushed brass pin snaps through center
+    // Beat 3: Brushed brass pin drops straight down through center
     setTimeout(() => {
-      el.theaterCaption.textContent = 'FASTENING THE BRASS EYELET...';
       el.theaterPin.classList.add('is-in');
-    }, 1260);
+    }, 1580);
 
     // Beat 4: Flattens out smoothly from 3D isometric to flat 2D
     setTimeout(() => {
-      el.theaterCaption.style.opacity = '0';
       el.theaterStack.classList.add('is-flat');
-    }, 1780);
+    }, 2180);
 
     // Beat 5: Switch to final view (text hidden first), fade out theater, spin wheel, then fade text in
     setTimeout(() => {
@@ -424,7 +426,7 @@
       setTimeout(() => {
         showReadyToast();
       }, 1350);
-    }, 2480);
+    }, 2900);
   }
 
   // --- CELEBRATION SPIN ANIMATION ON FINAL SUBMIT ---
@@ -484,7 +486,7 @@
   function renderFinalView() {
     const st = window.US_STATES_BY_CODE[state.stateCode] || window.US_STATES_BY_CODE.CA;
     const label = (state.coverSubtitle || st.name).trim();
-    el.finalTitle.textContent = `In Season — ${label}`;
+    if (el.finalTitle) el.finalTitle.textContent = `In Season — ${label}`;
 
     const palette = window.COVER_PALETTES.find(p => p.hex === state.coverColor);
     const incCount = state.includeIds.length;
