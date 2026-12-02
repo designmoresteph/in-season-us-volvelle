@@ -1,6 +1,6 @@
 # PROMPT.md — Make Your Own Seasonal Harvest Volvelle (Conversational Agent Guide)
 
-> **For AI Agents (Antigravity / Claude / Cursor / Chat):**
+> **For AI Coding Agents & Chat:**
 > When a user opens this repository and asks to make their own seasonal volvelle, **follow the Conversational Flow below step by step**. Ask one short, friendly question at a time so the experience feels effortless in chat, then customize the code, generate any missing **Nano Banana 3** illustrations or custom state map, and export their **1:1 `8.5" × 11"` printable PDF**.
 
 ---
@@ -83,7 +83,7 @@ Key out the solid cover hex background so only the warm `#F9F7EB` cream linework
 | **Curated Cover Palettes** | Olive Forest `#435E35` · Terracotta `#8E4433` · Coastal Navy `#263B4D` · Fig Plum `#563440` · Charcoal Ink `#232321` |
 | **4·3·2·1 Pyramid Layout** | 10 transparent sprites per 30° monthly wedge: Row 1 (4 outer), Row 2 (3 upper-mid), Row 3 (2 lower-mid), Row 4 (1 apex) |
 | **Radial Alignment Rule** | All sprites and captions sit at `0°` local rotation inside `<g transform="rotate(midA)">` so they stay parallel to the curved outer month label |
-| **Typography** | Custom vectorized `In Season` wordmark + `JetBrains Mono` for curved month rim labels, subtitle & `DID YOU KNOW?` box + `EB Garamond` for produce micro-labels |
+| **Typography** | Custom inline SVG `In Season` wordmark + `JetBrains Mono` for curved month rim labels, subtitle & `DID YOU KNOW?` box + `EB Garamond` for produce micro-labels |
 
 ---
 
