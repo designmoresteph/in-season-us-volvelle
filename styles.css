@@ -2139,3 +2139,43 @@ button, a.btn-coffee, a.btn-secondary {
     opacity: 0;
   }
 }
+
+
+/* Mini 50-State Reached Map on Homepage */
+.community-tracker {
+  margin-top: 16px;
+  display: inline-flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  max-width: 340px;
+  width: 100%;
+}
+
+.community-tracker .community-counter {
+  margin-top: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+}
+
+.mini-us-map-host svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.mini-us-state {
+  fill: #EAE9E2;
+  stroke: #FFFFFF;
+  stroke-width: 0.9;
+  stroke-linejoin: round;
+  transition: fill 0.25s ease;
+}
+
+.mini-us-state.is-reached {
+  fill: #435E35;
+}

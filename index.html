@@ -45,15 +45,14 @@
           </div>
           <div class="home-hero-meta">
             <span>Currently available for the US. Working on making more.</span>
-            <span>&middot;</span>
-            <span>No accounts or saving</span>
-            <span>&middot;</span>
-            <span>Prints on 8.5&Prime; &times; 11&Prime; cardstock</span>
           </div>
-          <div class="community-counter" id="community-counter">
-            <span class="counter-pill"><strong id="stat-volvelles-made">0</strong> volvelles made</span>
-            <span class="counter-sep">&middot;</span>
-            <span class="counter-pill"><strong id="stat-states-hit">0 / 50</strong> states reached</span>
+          <div class="community-tracker">
+            <div class="community-counter" id="community-counter">
+              <span class="counter-pill"><strong id="stat-volvelles-made">0</strong> volvelles made</span>
+              <span class="counter-sep">&middot;</span>
+              <span class="counter-pill"><strong id="stat-states-hit">0 / 50</strong> states reached</span>
+            </div>
+            <div class="mini-us-map-host" id="mini-us-map-host" aria-label="Map of U.S. states reached"></div>
           </div>
         </div>
 
@@ -317,15 +316,8 @@
           <!-- RIGHT: PRINT & ASSEMBLY CARD -->
           <aside class="final-sidebar">
             <div class="control-block">
-              <span class="mono-label">1:1 PRINTABLE CARDSTOCK PDF</span>
-              <h2 class="step-title" style="margin-top:6px;">Print &amp; assemble at home</h2>
-              <p class="step-desc" style="margin-bottom:16px;">Exports 3 exact 8.5&Prime; &times; 11&Prime; US Letter pages: your custom 12-month guide, the 8.40&Prime; base wheel, and the 7.95&Prime; die-cut cover.</p>
-
-              <div class="print-options-row">
-                <label class="check-label"><input type="checkbox" id="opt-cutlines" checked /> Magenta cutlines</label>
-                <label class="check-label"><input type="checkbox" id="opt-hatch" checked /> 30&deg; window hatch</label>
-                <label class="check-label"><input type="checkbox" id="opt-crosshairs" checked /> 3/16&Prime; center mark</label>
-              </div>
+              <h2 class="step-title">Print &amp; assemble at home</h2>
+              <p class="step-desc" style="margin-bottom:14px;">Exports 3 exact 8.5&Prime; &times; 11&Prime; US Letter pages: your custom 12-month guide, the 8.40&Prime; base wheel, and the 7.95&Prime; die-cut cover.</p>
 
               <div class="no-save-notice">
                 These aren&rsquo;t saved anywhere&mdash;make sure you print or save your PDF before leaving.
@@ -491,6 +483,7 @@
   </div>
 
   <script src="data/produce-data.js"></script>
+  <script src="data/us-mini-map.js"></script>
   <script src="volvelle-engine.js"></script>
   <script src="app.js"></script>
 </body>

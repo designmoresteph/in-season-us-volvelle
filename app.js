@@ -248,7 +248,8 @@
     btnClosePostPrint: document.getElementById('btn-close-postprint'),
     btnDonePostPrint: document.getElementById('btn-done-postprint'),
     statVolvellesMade: document.getElementById('stat-volvelles-made'),
-    statStatesHit: document.getElementById('stat-states-hit')
+    statStatesHit: document.getElementById('stat-states-hit'),
+    miniUsMapHost: document.getElementById('mini-us-map-host')
   };
 
   function normAngle(deg) {
@@ -675,10 +676,20 @@
 
   function renderCommunityStats() {
     const stats = loadStats();
+    const reachedSet = new Set(stats.states || []);
     const unique50 = stats.states.filter(c => c && c !== 'DC').length;
     if (el.statVolvellesMade) el.statVolvellesMade.textContent = String(stats.count);
     if (el.statStatesHit) {
       el.statStatesHit.textContent = unique50 >= 50 ? '50 / 50 (All 50!)' : `${unique50} / 50`;
+    }
+    if (el.miniUsMapHost && window.US_MINI_MAP) {
+      const paths = Object.entries(window.US_MINI_MAP).map(([code, d]) => {
+        const st = window.US_STATES_BY_CODE[code];
+        const name = st ? st.name : code;
+        const reached = reachedSet.has(code);
+        return `<path class="mini-us-state ${reached ? 'is-reached' : ''}" d="${d}"><title>${name}${reached ? ' (Reached!)' : ''}</title></path>`;
+      }).join('');
+      el.miniUsMapHost.innerHTML = `<svg viewBox="0 0 480 280" xmlns="http://www.w3.org/2000/svg">${paths}</svg>`;
     }
   }
 
@@ -1148,14 +1159,14 @@
     });
 
     const syncPrintOpts = () => {
-      state.printOpts.cutlines = el.optCutlines.checked;
-      state.printOpts.hatch = el.optHatch.checked;
-      state.printOpts.crosshairs = el.optCrosshairs.checked;
+      if (el.optCutlines) state.printOpts.cutlines = el.optCutlines.checked;
+      if (el.optHatch) state.printOpts.hatch = el.optHatch.checked;
+      if (el.optCrosshairs) state.printOpts.crosshairs = el.optCrosshairs.checked;
       el.printSheetsHost.innerHTML = window.VolvelleEngine.renderPrintDossierHTML(state, state.printOpts);
     };
-    el.optCutlines.addEventListener('change', syncPrintOpts);
-    el.optHatch.addEventListener('change', syncPrintOpts);
-    el.optCrosshairs.addEventListener('change', syncPrintOpts);
+    if (el.optCutlines) el.optCutlines.addEventListener('change', syncPrintOpts);
+    if (el.optHatch) el.optHatch.addEventListener('change', syncPrintOpts);
+    if (el.optCrosshairs) el.optCrosshairs.addEventListener('change', syncPrintOpts);
 
     el.btnPrintPdf.addEventListener('click', triggerPrintWithThanks);
     el.btnPreviewPrint.addEventListener('click', triggerPrintWithThanks);
