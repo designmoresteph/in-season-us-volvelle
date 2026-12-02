@@ -1273,8 +1273,8 @@ button, a.btn-coffee, a.btn-secondary {
 
 .home-hero-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
-  gap: 44px;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+  gap: 36px;
   align-items: center;
 }
 
@@ -1318,7 +1318,7 @@ button, a.btn-coffee, a.btn-secondary {
 
 .hero-gif-stage {
   width: 100%;
-  max-width: 480px;
+  max-width: 600px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1326,7 +1326,7 @@ button, a.btn-coffee, a.btn-secondary {
 
 .hero-iso-gif {
   width: 100%;
-  max-width: 460px;
+  max-width: 580px;
   height: auto;
   display: block;
 }
