@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>In Season — Make Your Own US Seasonal Harvest Volvelle</title>
+  <meta name="description" content="Design and print a 1:1 paper volvelle showing what fruits and vegetables are in season in your US state each month." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=EB+Garamond:ital,wght@0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- ====================================================================== -->
+  <!-- TOP NAVIGATION (Minimal Editorial Hairline Bar)                        -->
+  <!-- ====================================================================== -->
+  <header class="topbar no-print">
+    <div class="topbar-inner">
+      <a href="#builder" class="brand-link">
+        <span class="brand-wordmark">In Season</span>
+        <span class="brand-tag">U.S. Paper Volvelle Maker</span>
+      </a>
+      <nav class="topbar-nav">
+        <a href="#builder" class="nav-link">Builder</a>
+        <a href="#what-is-a-volvelle" class="nav-link">What is a Volvelle?</a>
+        <a href="#about" class="nav-link">About</a>
+        <button type="button" class="btn-primary btn-sm" id="nav-print-btn">Print 1:1 PDF &rarr;</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ====================================================================== -->
+  <!-- HERO INTRO (Calm, Focused, Zero Clutter)                               -->
+  <!-- ====================================================================== -->
+  <section class="hero-intro no-print" id="builder">
+    <div class="container">
+      <h1 class="hero-title">Make your own <em>seasonal produce</em> volvelle.</h1>
+      <p class="hero-lead">
+        Pick any U.S. state, include your favorites or hide what you don&rsquo;t eat, customize the cover, and print a 1:1 rotating paper wheel on 8.5&Prime; &times; 11&Prime; cardstock. No accounts, no saving&mdash;just design and print.
+      </p>
+    </div>
+  </section>
+
+  <!-- ====================================================================== -->
+  <!-- MAIN BUILDER WORKSPACE (Sticky Wheel Left + 3-Step Controls Right)     -->
+  <!-- ====================================================================== -->
+  <main class="builder-section no-print">
+    <div class="container builder-grid">
+
+      <!-- LEFT COLUMN: STICKY INTERACTIVE WHEEL STAGE -->
+      <div class="stage-column">
+        <div class="stage-card">
+          <div class="stage-header">
+            <span class="mono-label" id="stage-month-readout">JANUARY &middot; 0&deg;</span>
+            <div class="segmented-control" role="group" aria-label="View Mode">
+              <button type="button" class="seg-btn is-active" id="btn-view-2d">2D Wheel</button>
+              <button type="button" class="seg-btn" id="btn-view-3d">3D Stack</button>
+            </div>
+          </div>
+
+          <!-- 2D Interactive Wheel -->
+          <div class="wheel-2d-stage" id="wheel-2d-host" title="Drag to spin the wheel"></div>
+
+          <!-- 3D Isometric Exploded Stack -->
+          <div class="wheel-3d-stage" id="wheel-3d-host" style="display:none;">
+            <div class="iso-wrap">
+              <div class="iso-layer iso-layer-top" id="iso-top-host"></div>
+              <div class="iso-layer iso-layer-base" id="iso-base-host"></div>
+            </div>
+            <div class="iso-control-row">
+              <span class="mono-label">LAYER SPLIT</span>
+              <input type="range" id="iso-split-slider" min="8" max="104" value="56" />
+              <span class="mono-label" id="iso-split-val">56 MM</span>
+            </div>
+          </div>
+
+          <!-- Month Picker Strip -->
+          <div class="month-strip" id="month-strip" aria-label="Select month"></div>
+
+          <!-- Active Month Readout Footer -->
+          <div class="stage-footer">
+            <span class="stage-hint">Drag wheel or click a month to preview all 12 wedges</span>
+            <button type="button" class="link-btn" id="btn-toggle-sheets">Preview 3 Print Sheets</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT COLUMN: 3-STEP CUSTOMIZER -->
+      <div class="controls-column">
+
+        <!-- STEP 01: CHOOSE YOUR U.S. STATE -->
+        <section class="control-block">
+          <div class="step-head">
+            <span class="step-num">01</span>
+            <div>
+              <h2 class="step-title">Choose your U.S. state</h2>
+              <p class="step-desc">Loads a 12-month regional harvest calendar, state outline, and cover fact.</p>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label for="state-select" class="field-label">U.S. STATE (50 STATES + D.C.)</label>
+            <select id="state-select" class="select-input"></select>
+          </div>
+
+          <div class="quick-states" id="quick-states">
+            <button type="button" class="chip-btn" data-state="CA">California</button>
+            <button type="button" class="chip-btn" data-state="NY">New York</button>
+            <button type="button" class="chip-btn" data-state="WA">Washington</button>
+            <button type="button" class="chip-btn" data-state="TX">Texas</button>
+            <button type="button" class="chip-btn" data-state="VT">Vermont</button>
+            <button type="button" class="chip-btn" data-state="FL">Florida</button>
+          </div>
+        </section>
+
+        <!-- STEP 02: INCLUDE / EXCLUDE PRODUCE + LIMITED CUSTOM ILLUSTRATIONS -->
+        <section class="control-block">
+          <div class="step-head">
+            <span class="step-num">02</span>
+            <div>
+              <h2 class="step-title">Customize your produce</h2>
+              <p class="step-desc">Pin favorites to include in season, or exclude anything you dislike or are allergic to.</p>
+            </div>
+          </div>
+
+          <!-- Active Include / Exclude Summary Chips -->
+          <div class="override-summary" id="override-summary" style="display:none;">
+            <div class="override-row" id="include-chips-wrap" style="display:none;">
+              <span class="mono-label">INCLUDE:</span>
+              <div class="chips-list" id="include-chips"></div>
+            </div>
+            <div class="override-row" id="exclude-chips-wrap" style="display:none;">
+              <span class="mono-label">EXCLUDE:</span>
+              <div class="chips-list" id="exclude-chips"></div>
+            </div>
+          </div>
+
+          <!-- Search + Type Filter -->
+          <div class="catalog-toolbar">
+            <input type="search" id="produce-search" class="text-input" placeholder="Search 115 fruits &amp; vegetables..." />
+            <div class="segmented-control" role="group" aria-label="Filter produce">
+              <button type="button" class="seg-btn is-active" data-filter="all">All</button>
+              <button type="button" class="seg-btn" data-filter="fruit">Fruits</button>
+              <button type="button" class="seg-btn" data-filter="veg">Veg</button>
+            </div>
+          </div>
+
+          <!-- Scrollable Botanical Sprite Picker -->
+          <div class="produce-list" id="produce-list"></div>
+
+          <!-- Limited Custom Illustration Action -->
+          <div class="custom-art-bar">
+            <div>
+              <span class="custom-art-title">Missing a local favorite?</span>
+              <span class="custom-art-sub">Add or generate up to 3 custom produce items (<span id="custom-count-label">0/3</span> used).</span>
+            </div>
+            <button type="button" class="btn-secondary btn-sm" id="btn-open-custom-modal">+ Custom Item</button>
+          </div>
+        </section>
+
+        <!-- STEP 03: CUSTOMIZE COVER & PRINT PDF -->
+        <section class="control-block">
+          <div class="step-head">
+            <span class="step-num">03</span>
+            <div>
+              <h2 class="step-title">Customize cover &amp; print PDF</h2>
+              <p class="step-desc">Edit the state/region label on the cover, pick a cardstock color, and print 1:1.</p>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label for="cover-subtitle-input" class="field-label">COVER STATE / REGION LABEL</label>
+            <input type="text" id="cover-subtitle-input" class="text-input" maxlength="28" placeholder="e.g. NORTHERN CALIFORNIA, HUDSON VALLEY" />
+          </div>
+
+          <div class="field-group">
+            <span class="field-label">COVER CARDSTOCK COLOR</span>
+            <div class="swatch-row" id="cover-swatches"></div>
+          </div>
+
+          <div class="field-group">
+            <label for="cover-fact-input" class="field-label">COVER &ldquo;DID YOU KNOW?&rdquo; NOTE (4 SHORT LINES)</label>
+            <textarea id="cover-fact-input" class="textarea-input" rows="3" maxlength="160"></textarea>
+          </div>
+
+          <div class="print-options-row">
+            <label class="check-label"><input type="checkbox" id="opt-cutlines" checked /> Magenta cutlines</label>
+            <label class="check-label"><input type="checkbox" id="opt-hatch" checked /> 30&deg; window hatch</label>
+            <label class="check-label"><input type="checkbox" id="opt-crosshairs" checked /> 3/16&Prime; center mark</label>
+          </div>
+
+          <div class="print-actions">
+            <button type="button" class="btn-primary btn-lg" id="btn-print-pdf">Print / Save as 1:1 PDF (8.5&Prime; &times; 11&Prime;) &rarr;</button>
+            <p class="print-note">In your browser print dialog, choose <strong>Save as PDF</strong> and set Scale to <strong>100% / Actual Size</strong> on US Letter cardstock.</p>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <!-- ====================================================================== -->
+  <!-- INLINE PRINT SHEETS PREVIEW (Hidden until toggled; ALWAYS printed)     -->
+  <!-- ====================================================================== -->
+  <section class="print-preview-wrapper" id="print-preview-wrapper">
+    <div class="print-preview-bar no-print">
+      <div class="container print-preview-bar-inner">
+        <span class="mono-label">1:1 PRINT PREVIEW &middot; 3 PAGES (8.5&Prime; &times; 11&Prime; US LETTER)</span>
+        <div class="print-preview-bar-actions">
+          <button type="button" class="btn-secondary btn-sm" id="btn-close-preview">Hide Preview</button>
+          <button type="button" class="btn-primary btn-sm" id="btn-preview-print">Print / Save PDF &rarr;</button>
+        </div>
+      </div>
+    </div>
+    <div class="print-sheets-host" id="print-sheets-host"></div>
+  </section>
+
+  <!-- ====================================================================== -->
+  <!-- SECTION 02: WHAT IS A VOLVELLE?                                        -->
+  <!-- ====================================================================== -->
+  <section class="editorial-section no-print" id="what-is-a-volvelle">
+    <div class="container">
+      <div class="editorial-header">
+        <span class="mono-label">PAPER ENGINEERING</span>
+        <h2 class="section-heading">What is a volvelle?</h2>
+        <p class="section-prose">
+          From the Latin <em>volvere</em> (&ldquo;to turn&rdquo;), a <strong>volvelle</strong> is an analog paper computer made of rotating concentric cardstock discs fastened at the center. First bound into 13th-century astronomy manuscripts to calculate moon phases and tides, volvelles turn cyclical data&mdash;like a year of local harvests&mdash;into a tactile object you can hang in your kitchen or carry to the farmers&rsquo; market.
+        </p>
+      </div>
+
+      <div class="three-col-grid">
+        <div class="hairline-cell">
+          <span class="cell-num">01 / PRINT AT 100%</span>
+          <h3>Heavy Matte Cardstock</h3>
+          <p>Print the 3-page PDF at <strong>Actual Size (100%)</strong> on 65&ndash;110 lb matte cover stock (176&ndash;200 gsm) so the 8.40&Prime; base disc and 7.95&Prime; cover register cleanly.</p>
+        </div>
+        <div class="hairline-cell">
+          <span class="cell-num">02 / CUT THE WINDOW</span>
+          <h3>30&deg; Viewing Aperture</h3>
+          <p>Cut around both outer circles with scissors, then use a sharp craft knife and ruler to remove the hatched <strong>30&deg; wedge</strong> on the colored cover plate.</p>
+        </div>
+        <div class="hairline-cell">
+          <span class="cell-num">03 / FASTEN &amp; TURN</span>
+          <h3>3/16&Prime; Brass Eyelet</h3>
+          <p>Punch the center mark on both discs, stack the cover over the harvest wheel, and secure with a <strong>3/16&Prime; brushed brass eyelet</strong> or simple paper brad.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====================================================================== -->
+  <!-- SECTION 03: ABOUT ME + BUY ME A COFFEE                                 -->
+  <!-- ====================================================================== -->
+  <section class="editorial-section about-section no-print" id="about">
+    <div class="container about-grid">
+      <div>
+        <span class="mono-label">ABOUT THIS PROJECT</span>
+        <h2 class="section-heading">Made for farmers&rsquo; market mornings.</h2>
+        <p class="section-prose">
+          Hi! I built <strong>In Season</strong> because I love paper engineering, seasonal cooking, and physical objects that live off screens. Curving radial text and aligning 120 botanical illustrations into exact 30&deg; wedges is surprisingly tedious in traditional design tools&mdash;so I paired a custom polar SVG engine with 115 speckled-gouache botanical risograph illustrations made with Nano Banana, and opened it up so anyone in the U.S. can print a wheel for their own state.
+        </p>
+        <p class="section-prose">
+          It&rsquo;s completely free to use, requires no sign-up, and doesn&rsquo;t store your data. If you print one for your kitchen wall or gift one to a friend, you can support future paper tools with a coffee below.
+        </p>
+        <div class="about-cta-row">
+          <!-- Replace YOUR_HANDLE with your Buy Me a Coffee username -->
+          <a href="https://buymeacoffee.com/yourhandle" target="_blank" rel="noopener" class="btn-coffee">
+            <span aria-hidden="true">&#9749;</span> Buy me a coffee
+          </a>
+          <a href="#builder" class="btn-secondary">Back to wheel &uarr;</a>
+        </div>
+      </div>
+
+      <div class="about-spec-card">
+        <div class="spec-row"><span>ILLUSTRATION LIBRARY</span><span>115 Botanical Risograph Sprites</span></div>
+        <div class="spec-row"><span>COVERAGE</span><span>All 50 U.S. States + D.C.</span></div>
+        <div class="spec-row"><span>PRINT FORMAT</span><span>8.5&Prime; &times; 11&Prime; US Letter (1:1 PDF)</span></div>
+        <div class="spec-row"><span>FINISHED WHEEL SIZE</span><span>&Oslash; 8.40&Prime; Base / &Oslash; 7.95&Prime; Cover</span></div>
+        <div class="spec-row"><span>RECOMMENDED HARDWARE</span><span>3/16&Prime; Brass Eyelet or Brad</span></div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="site-footer no-print">
+    <div class="container footer-inner">
+      <span>In Season &mdash; U.S. Seasonal Harvest Volvelle Maker</span>
+      <span>100% browser-based &middot; Print at 100% scale</span>
+    </div>
+  </footer>
+
+  <!-- ====================================================================== -->
+  <!-- MODAL: ADD / GENERATE CUSTOM PRODUCE ITEM (LIMITED TO 3 PER SESSION)   -->
+  <!-- ====================================================================== -->
+  <div class="modal-backdrop no-print" id="custom-modal" aria-hidden="true">
+    <div class="modal-dialog" role="dialog" aria-labelledby="custom-modal-title">
+      <div class="modal-header">
+        <div>
+          <span class="mono-label">CUSTOM PRODUCE &middot; MAX 3 PER WHEEL</span>
+          <h3 id="custom-modal-title">Add a custom fruit or vegetable</h3>
+        </div>
+        <button type="button" class="modal-close" id="btn-close-modal" aria-label="Close">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="field-row-2">
+          <div class="field-group">
+            <label for="custom-name-input" class="field-label">PRODUCE NAME</label>
+            <input type="text" id="custom-name-input" class="text-input" maxlength="20" placeholder="e.g. Pawpaw, Ramps, Yuzu" />
+          </div>
+          <div class="field-group">
+            <label for="custom-type-select" class="field-label">CATEGORY</label>
+            <select id="custom-type-select" class="select-input">
+              <option value="fruit">Fruit (Outer Rows)</option>
+              <option value="veg">Vegetable (Inner Rows)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <span class="field-label">PEAK HARVEST MONTHS</span>
+          <div class="month-checks-grid" id="custom-months-grid"></div>
+        </div>
+
+        <div class="field-group">
+          <span class="field-label">ILLUSTRATION (OPTIONAL &mdash; UPLOAD PNG OR GENERATE WITH NANO BANANA)</span>
+          <div class="custom-art-tabs">
+            <label class="upload-dropzone">
+              <input type="file" id="custom-file-input" accept="image/png,image/webp,image/jpeg" />
+              <span id="custom-file-label">Upload transparent PNG sprite (or leave blank for monogram badge)</span>
+            </label>
+          </div>
+        </div>
+
+        <details class="nano-drawer">
+          <summary>Generate matching illustration with Nano Banana / Gemini API</summary>
+          <div class="nano-drawer-body">
+            <p class="nano-hint">Copy this exact art-direction prompt into Nano Banana, or paste your own Gemini API key (used in-memory only, never saved) to generate right here.</p>
+            <div class="prompt-box">
+              <code id="nano-prompt-preview">Side-profile botanical risograph &amp; speckled gouache illustration of a single fresh [produce], warm matte paper ink, isolated on pure transparent background, no shadow, no text.</code>
+              <button type="button" class="btn-secondary btn-xs" id="btn-copy-prompt">Copy Prompt</button>
+            </div>
+            <div class="api-gen-row">
+              <input type="password" id="gemini-api-key" class="text-input" placeholder="Optional Gemini API Key (AIza...)" autocomplete="off" />
+              <button type="button" class="btn-secondary btn-sm" id="btn-generate-nano">Generate Sprite</button>
+            </div>
+            <div class="nano-status" id="nano-status"></div>
+          </div>
+        </details>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn-secondary" id="btn-cancel-modal">Cancel</button>
+        <button type="button" class="btn-primary" id="btn-save-custom">Add to Wheel</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="data/produce-data.js"></script>
+  <script src="volvelle-engine.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

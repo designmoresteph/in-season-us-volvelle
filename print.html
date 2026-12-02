@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>In Season — Easy 1:1 Print PDF Page (8.5&Prime; &times; 11&Prime;)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=EB+Garamond:wght@500;600&family=JetBrains+Mono:wght@400;500;600;700&family=Newsreader:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    body { background: #ECEBE6; }
+    .easy-print-bar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: #FFFFFF;
+      border-bottom: 1px solid #E5E4DF;
+      padding: 12px 24px;
+    }
+    .easy-print-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .easy-print-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .easy-print-controls select {
+      border: 1px solid #E5E4DF;
+      border-radius: 5px;
+      padding: 7px 10px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px;
+      background: #FFFFFF;
+    }
+    .print-preview-wrapper {
+      display: block !important;
+      border-top: none;
+      padding: 28px 0 48px;
+    }
+  </style>
+</head>
+<body>
+  <header class="easy-print-bar no-print">
+    <div class="easy-print-inner">
+      <div style="display:flex;align-items:baseline;gap:10px;">
+        <a href="index.html" class="brand-link"><span class="brand-wordmark">In Season</span></a>
+        <span class="mono-label">EASY 1:1 PRINT PAGE &middot; 8.5&Prime; &times; 11&Prime; US LETTER</span>
+      </div>
+      <div class="easy-print-controls">
+        <select id="quick-state-select" aria-label="Choose US State"></select>
+        <select id="quick-color-select" aria-label="Choose Cover Color"></select>
+        <button type="button" class="btn-primary btn-sm" id="btn-easy-print">Print / Save as 1:1 PDF &rarr;</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="print-preview-wrapper">
+    <div class="print-sheets-host" id="easy-print-host"></div>
+  </main>
+
+  <script src="data/produce-data.js"></script>
+  <script src="volvelle-engine.js"></script>
+  <script>
+    (function () {
+      const params = new URLSearchParams(window.location.search);
+      const initCode = (params.get('state') || 'CA').toUpperCase();
+      const st = window.US_STATES_BY_CODE[initCode] || window.US_STATES_BY_CODE.CA;
+
+      const config = {
+        stateCode: st.code,
+        coverSubtitle: params.get('subtitle') || st.subtitle || st.name,
+        coverColor: params.get('color') || '#435E35',
+        factLines: [...st.fact],
+        includeIds: [],
+        excludeIds: [],
+        customItems: []
+      };
+
+      const stateSel = document.getElementById('quick-state-select');
+      const colorSel = document.getElementById('quick-color-select');
+      const host = document.getElementById('easy-print-host');
+
+      stateSel.innerHTML = window.US_STATES.map(s =>
+        `<option value="${s.code}" ${s.code === config.stateCode ? 'selected' : ''}>${s.name} (${s.code})</option>`
+      ).join('');
+
+      colorSel.innerHTML = window.COVER_PALETTES.map(p =>
+        `<option value="${p.hex}" ${p.hex === config.coverColor ? 'selected' : ''}>${p.name}</option>`
+      ).join('');
+
+      function render() {
+        host.innerHTML = window.VolvelleEngine.renderPrintDossierHTML(config, {
+          cutlines: true,
+          hatch: true,
+          crosshairs: true
+        });
+      }
+
+      stateSel.addEventListener('change', e => {
+        const next = window.US_STATES_BY_CODE[e.target.value];
+        if (!next) return;
+        config.stateCode = next.code;
+        config.coverSubtitle = next.subtitle || next.name;
+        config.factLines = [...next.fact];
+        render();
+      });
+
+      colorSel.addEventListener('change', e => {
+        config.coverColor = e.target.value;
+        render();
+      });
+
+      document.getElementById('btn-easy-print').addEventListener('click', () => window.print());
+      render();
+    })();
+  </script>
+</body>
+</html>
