@@ -1547,3 +1547,202 @@ button, a.btn-coffee, a.btn-secondary {
   .wizard-preview-col { position: static; }
   .home-hero { padding: 32px 0 44px; }
 }
+
+
+/* ============================================================================
+   CINEMATIC 3D-TO-2D ASSEMBLY THEATER + READY TOAST + PRINT HIGHLIGHT
+   ============================================================================ */
+.assembly-theater {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.32s ease;
+}
+
+.assembly-theater.is-active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.theater-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+  perspective: 1100px;
+}
+
+.theater-stack {
+  position: relative;
+  width: 440px;
+  height: 440px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform-style: preserve-3d;
+  transform: rotateX(55deg) rotateZ(-14deg);
+  transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.theater-stack.is-flat {
+  transform: rotateX(0deg) rotateZ(0deg);
+}
+
+.theater-layer {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  will-change: transform, opacity;
+}
+
+.theater-layer svg {
+  width: 420px;
+  height: 420px;
+  display: block;
+  filter: drop-shadow(0 16px 24px rgba(17, 17, 17, 0.14));
+}
+
+.theater-base {
+  z-index: 1;
+  opacity: 0;
+  transform: translateY(70px);
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
+}
+
+.theater-base.is-in {
+  opacity: 1;
+  transform: translateY(0px);
+}
+
+.theater-top {
+  z-index: 2;
+  opacity: 0;
+  transform: translateY(-160px);
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease;
+}
+
+.theater-top.is-in {
+  opacity: 1;
+  transform: translateY(-4px);
+}
+
+.theater-pin {
+  z-index: 3;
+  opacity: 0;
+  transform: translateY(-190px) scale(1.25);
+  transition: transform 0.48s cubic-bezier(0.34, 1.4, 0.64, 1), opacity 0.25s ease;
+}
+
+.theater-pin svg {
+  width: 24px;
+  height: 24px;
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.22));
+}
+
+.theater-pin.is-in {
+  opacity: 1;
+  transform: translateY(-4px) scale(1);
+}
+
+.theater-caption {
+  transition: opacity 0.3s ease;
+}
+
+/* Final Screen Staggered Text Fade-In */
+#view-final.is-revealing .final-header,
+#view-final.is-revealing .final-sidebar {
+  opacity: 0;
+  transform: translateY(10px);
+}
+
+#view-final .final-header,
+#view-final .final-sidebar {
+  transition: opacity 0.5s ease, transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Inviting Print Button Highlight Pulse */
+@keyframes printPulse {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(67, 94, 53, 0.42);
+    transform: translateY(0);
+  }
+  50% {
+    box-shadow: 0 0 0 10px rgba(67, 94, 53, 0);
+    transform: translateY(-1.5px);
+  }
+}
+
+.btn-print-highlight {
+  animation: printPulse 1.8s ease-in-out 3;
+}
+
+/* Floating Ready Toast */
+.ready-toast {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 80;
+  max-width: 410px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  background: #FFFFFF;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  box-shadow: 0 12px 32px rgba(17, 17, 17, 0.14);
+  opacity: 0;
+  transform: translateY(18px);
+  pointer-events: none;
+  transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ready-toast.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.ready-toast-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+
+.ready-toast-body strong {
+  font-size: 13px;
+  color: var(--ink);
+}
+
+.ready-toast-body span {
+  color: var(--muted);
+}
+
+.toast-close {
+  border: none;
+  background: none;
+  color: var(--muted);
+  font-size: 18px;
+  line-height: 1;
+  padding: 2px;
+}
+
+.modal-dialog-sm {
+  max-width: 440px;
+}
+
+@media (max-width: 600px) {
+  .theater-stack { width: 320px; height: 320px; }
+  .theater-layer svg { width: 300px; height: 300px; }
+  .ready-toast { left: 16px; right: 16px; bottom: 16px; }
+}

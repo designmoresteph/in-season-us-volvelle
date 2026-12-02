@@ -454,6 +454,69 @@
     </div>
   </div>
 
+  <!-- ====================================================================== -->
+  <!-- ASSEMBLY THEATER OVERLAY (Step 3 -> Final Isometric Assembly -> Flat)  -->
+  <!-- ====================================================================== -->
+  <div id="assembly-theater" class="assembly-theater no-print" aria-hidden="true">
+    <div class="theater-stage" id="theater-stage">
+      <div class="theater-stack" id="theater-stack">
+        <div class="theater-layer theater-base" id="theater-base"></div>
+        <div class="theater-layer theater-top" id="theater-top"></div>
+        <div class="theater-layer theater-pin" id="theater-pin">
+          <svg viewBox="0 0 100 100" width="34" height="34" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <radialGradient id="tBrass" cx="38%" cy="32%" r="68%">
+                <stop offset="0%" stop-color="#FBE9B0"/>
+                <stop offset="45%" stop-color="#D4A646"/>
+                <stop offset="85%" stop-color="#9A6F1C"/>
+                <stop offset="100%" stop-color="#6B4A10"/>
+              </radialGradient>
+            </defs>
+            <circle cx="50" cy="54" r="34" fill="#593D0B"/>
+            <circle cx="50" cy="50" r="34" fill="url(#tBrass)" stroke="#593D0B" stroke-width="3"/>
+            <circle cx="50" cy="50" r="24" fill="none" stroke="#FFF2C6" stroke-width="2.5" opacity="0.7"/>
+            <circle cx="50" cy="50" r="14" fill="#2A2216" stroke="#593D0B" stroke-width="3"/>
+          </svg>
+        </div>
+      </div>
+      <div class="theater-caption mono-label" id="theater-caption">ASSEMBLING YOUR VOLVELLE...</div>
+    </div>
+  </div>
+
+  <!-- FLOATING READY TOAST (Appears after assembly finishes, nudging Print) -->
+  <div id="ready-toast" class="ready-toast no-print" role="status" aria-live="polite">
+    <div class="ready-toast-body">
+      <strong>Thanks so much for making your volvelle!</strong>
+      <span>Ready to bring it off screen? Print your 1:1 cardstock PDF.</span>
+    </div>
+    <button type="button" class="btn-primary btn-xs" id="btn-toast-print">Print PDF &rarr;</button>
+    <button type="button" class="toast-close" id="btn-toast-close" aria-label="Dismiss">&times;</button>
+  </div>
+
+  <!-- POST-PRINT THANK YOU + BUY ME A COFFEE MODAL -->
+  <div class="modal-backdrop no-print" id="post-print-modal" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-sm" role="dialog" aria-labelledby="post-print-title">
+      <div class="modal-header">
+        <div>
+          <span class="mono-label">THANK YOU</span>
+          <h3 id="post-print-title">Thanks so much&mdash;I hope you enjoyed it!</h3>
+        </div>
+        <button type="button" class="modal-close" id="btn-close-postprint" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p class="section-prose" style="margin:0 0 18px;font-size:14.5px;">
+          Volvelles are really special to me, and it means a lot that you made one for your home. If you&rsquo;d like to support more open paper tools, you can buy me a coffee below.
+        </p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <a href="https://buymeacoffee.com/yourhandle" target="_blank" rel="noopener" class="btn-coffee" style="flex:1;justify-content:center;">
+            <span aria-hidden="true">&#9749;</span> Buy me a coffee
+          </a>
+          <button type="button" class="btn-secondary" id="btn-done-postprint">Back to Wheel</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script src="data/produce-data.js"></script>
   <script src="volvelle-engine.js"></script>
   <script src="app.js"></script>

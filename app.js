@@ -231,7 +231,20 @@
     btnCopyPrompt: document.getElementById('btn-copy-prompt'),
     geminiApiKey: document.getElementById('gemini-api-key'),
     btnGenerateNano: document.getElementById('btn-generate-nano'),
-    nanoStatus: document.getElementById('nano-status')
+    nanoStatus: document.getElementById('nano-status'),
+    // Assembly theater, ready toast & post-print modal
+    assemblyTheater: document.getElementById('assembly-theater'),
+    theaterStack: document.getElementById('theater-stack'),
+    theaterBase: document.getElementById('theater-base'),
+    theaterTop: document.getElementById('theater-top'),
+    theaterPin: document.getElementById('theater-pin'),
+    theaterCaption: document.getElementById('theater-caption'),
+    readyToast: document.getElementById('ready-toast'),
+    btnToastPrint: document.getElementById('btn-toast-print'),
+    btnToastClose: document.getElementById('btn-toast-close'),
+    postPrintModal: document.getElementById('post-print-modal'),
+    btnClosePostPrint: document.getElementById('btn-close-postprint'),
+    btnDonePostPrint: document.getElementById('btn-done-postprint')
   };
 
   function normAngle(deg) {
@@ -273,6 +286,7 @@
     el.navMakeBtn.textContent = viewName === 'final' ? 'Print 1:1 PDF →' : 'Make Your Own →';
 
     if (viewName !== 'final') {
+      hideReadyToast();
       state.previewOpen = false;
       el.printPreviewWrapper.classList.remove('is-visible');
       el.btnToggleSheets.textContent = 'Preview 3 Print Sheets';
@@ -331,6 +345,101 @@
       el.wizIsoHost.style.display = 'none';
       el.wizFlatHost.innerHTML = window.VolvelleEngine.renderLayerSVG(state, 'cover', 'wiz-c3', false);
     }
+  }
+
+  // --- STEP 3 -> FINAL: CINEMATIC ISOMETRIC ASSEMBLY -> FLATTEN -> REVEAL ---
+  let pendingPostPrint = false;
+
+  function hideReadyToast() {
+    if (el.readyToast) el.readyToast.classList.remove('is-visible');
+  }
+
+  function showReadyToast() {
+    if (el.readyToast) el.readyToast.classList.add('is-visible');
+    if (el.btnPrintPdf) {
+      el.btnPrintPdf.classList.remove('btn-print-highlight');
+      void el.btnPrintPdf.offsetWidth;
+      el.btnPrintPdf.classList.add('btn-print-highlight');
+    }
+  }
+
+  function openPostPrintModal() {
+    if (!el.postPrintModal) return;
+    el.postPrintModal.classList.add('is-open');
+    el.postPrintModal.setAttribute('aria-hidden', 'false');
+  }
+
+  function closePostPrintModal() {
+    if (!el.postPrintModal) return;
+    el.postPrintModal.classList.remove('is-open');
+    el.postPrintModal.setAttribute('aria-hidden', 'true');
+  }
+
+  function triggerPrintWithThanks() {
+    hideReadyToast();
+    el.printSheetsHost.innerHTML = window.VolvelleEngine.renderPrintDossierHTML(state, state.printOpts);
+    pendingPostPrint = true;
+    window.print();
+  }
+
+  function playAssemblyTransition() {
+    hideReadyToast();
+    const spinStart = CURRENT_MONTH_IDX * 30;
+    el.theaterBase.innerHTML = window.VolvelleEngine.renderLayerSVG({ ...state, spinAngle: spinStart }, 'base', 'th-b', false);
+    el.theaterTop.innerHTML = window.VolvelleEngine.renderLayerSVG(state, 'cover', 'th-c', false);
+
+    // Reset all animation states
+    el.theaterStack.classList.remove('is-flat');
+    el.theaterBase.classList.remove('is-in');
+    el.theaterTop.classList.remove('is-in');
+    el.theaterPin.classList.remove('is-in');
+    el.theaterCaption.textContent = 'PLACING YOUR 12-MONTH HARVEST WHEEL...';
+    el.theaterCaption.style.opacity = '1';
+
+    // Show full-screen clean white theater (clears Step 3 text)
+    el.assemblyTheater.classList.add('is-active');
+    el.assemblyTheater.setAttribute('aria-hidden', 'false');
+
+    // Beat 1: Bottom harvest wheel rises in isometric view
+    setTimeout(() => {
+      el.theaterBase.classList.add('is-in');
+    }, 120);
+
+    // Beat 2: Top cover plate lowers onto the wheel
+    setTimeout(() => {
+      el.theaterCaption.textContent = 'ALIGNING YOUR DIE-CUT COVER...';
+      el.theaterTop.classList.add('is-in');
+    }, 680);
+
+    // Beat 3: Brushed brass pin snaps through center
+    setTimeout(() => {
+      el.theaterCaption.textContent = 'FASTENING THE BRASS EYELET...';
+      el.theaterPin.classList.add('is-in');
+    }, 1260);
+
+    // Beat 4: Flattens out smoothly from 3D isometric to flat 2D
+    setTimeout(() => {
+      el.theaterCaption.style.opacity = '0';
+      el.theaterStack.classList.add('is-flat');
+    }, 1780);
+
+    // Beat 5: Switch to final view (text hidden first), fade out theater, spin wheel, then fade text in
+    setTimeout(() => {
+      el.viewFinal.classList.add('is-revealing');
+      setView('final');
+      el.assemblyTheater.classList.remove('is-active');
+      el.assemblyTheater.setAttribute('aria-hidden', 'true');
+      runCelebrationSpin();
+
+      setTimeout(() => {
+        el.viewFinal.classList.remove('is-revealing');
+      }, 180);
+
+      // Beat 6: Pop up "Thanks so much for making your volvelle!" + pulse Print CTA
+      setTimeout(() => {
+        showReadyToast();
+      }, 1350);
+    }, 2480);
   }
 
   // --- CELEBRATION SPIN ANIMATION ON FINAL SUBMIT ---
@@ -747,8 +856,7 @@
     });
     el.navMakeBtn.addEventListener('click', () => {
       if (state.view === 'final') {
-        el.printSheetsHost.innerHTML = window.VolvelleEngine.renderPrintDossierHTML(state, state.printOpts);
-        window.print();
+        triggerPrintWithThanks();
       } else {
         setView('wizard', 1);
       }
@@ -767,10 +875,9 @@
     el.btnStep2Next.addEventListener('click', () => setView('wizard', 3));
     el.btnStep3Back.addEventListener('click', () => setView('wizard', 2));
 
-    // SUBMIT ON STEP 3 -> FINAL REVEAL + FUN CELEBRATION SPIN!
+    // SUBMIT ON STEP 3 -> CINEMATIC ISOMETRIC ASSEMBLY -> FLATTEN -> FINAL SPIN + TOAST!
     el.btnSubmitVolvelle.addEventListener('click', () => {
-      setView('final');
-      runCelebrationSpin();
+      playAssemblyTransition();
     });
 
     // Edit links from Final View back into any questionnaire step
@@ -902,12 +1009,25 @@
     el.optHatch.addEventListener('change', syncPrintOpts);
     el.optCrosshairs.addEventListener('change', syncPrintOpts);
 
-    const triggerPrint = () => {
-      el.printSheetsHost.innerHTML = window.VolvelleEngine.renderPrintDossierHTML(state, state.printOpts);
-      window.print();
-    };
-    el.btnPrintPdf.addEventListener('click', triggerPrint);
-    el.btnPreviewPrint.addEventListener('click', triggerPrint);
+    el.btnPrintPdf.addEventListener('click', triggerPrintWithThanks);
+    el.btnPreviewPrint.addEventListener('click', triggerPrintWithThanks);
+    if (el.btnToastPrint) el.btnToastPrint.addEventListener('click', triggerPrintWithThanks);
+    if (el.btnToastClose) el.btnToastClose.addEventListener('click', hideReadyToast);
+
+    // Post-print Thank You + Buy Me a Coffee modal
+    window.addEventListener('afterprint', () => {
+      if (pendingPostPrint) {
+        pendingPostPrint = false;
+        setTimeout(openPostPrintModal, 250);
+      }
+    });
+    if (el.btnClosePostPrint) el.btnClosePostPrint.addEventListener('click', closePostPrintModal);
+    if (el.btnDonePostPrint) el.btnDonePostPrint.addEventListener('click', closePostPrintModal);
+    if (el.postPrintModal) {
+      el.postPrintModal.addEventListener('click', e => {
+        if (e.target === el.postPrintModal) closePostPrintModal();
+      });
+    }
 
     el.btnToggleSheets.addEventListener('click', () => {
       state.previewOpen = !state.previewOpen;
