@@ -115,14 +115,14 @@
   const state = {
     view: 'home',       // 'home' | 'wizard' | 'final'
     wizardStep: 1,      // 1 | 2 | 3
-    stateCode: 'CA',
-    subregionId: 'norcal',
-    regionOverride: 'california',
+    stateCode: '',
+    subregionId: '',
+    regionOverride: '',
     cityName: '',
     cityPin: null,
-    coverSubtitle: 'NORTHERN CALIFORNIA',
+    coverSubtitle: '',
     coverColor: '#435E35',
-    factLines: [...window.US_STATES_BY_CODE.CA.fact],
+    factLines: [],
     includeIds: [],
     excludeIds: [],
     customItems: [],
@@ -512,9 +512,8 @@
 
   // --- INITIALIZE STATIC CONTROLS ---
   function initControls() {
-    el.stateSelect.innerHTML = window.US_STATES.map(s =>
-      `<option value="${s.code}" ${s.code === state.stateCode ? 'selected' : ''}>${s.name} (${s.code})</option>`
-    ).join('');
+    el.stateSelect.innerHTML = `<option value="" selected disabled>Select your state...</option>` +
+      window.US_STATES.map(s => `<option value="${s.code}">${s.name} (${s.code})</option>`).join('');
 
     el.coverSwatches.innerHTML = window.COVER_PALETTES.map(p => `
       <button type="button" class="swatch-btn ${p.hex === state.coverColor ? 'is-active' : ''}" data-color="${p.hex}">
@@ -522,7 +521,8 @@
       </button>
     `).join('');
 
-    el.coverFactInput.value = state.factLines.join('\n');
+    el.coverFactInput.value = '';
+    syncStep1Availability();
     renderStateCitiesDatalist();
 
     el.monthStrip.innerHTML = window.MONTH_NAMES.map((m, i) =>
@@ -551,6 +551,15 @@
     el.subregionPills.innerHTML = subs.map(sub => `
       <button type="button" class="chip-btn ${sub.id === state.subregionId ? 'is-active' : ''}" data-subregion="${sub.id}">${sub.label}</button>
     `).join('');
+  }
+
+  function syncStep1Availability() {
+    const hasState = Boolean(state.stateCode);
+    if (el.btnStep1Next) el.btnStep1Next.disabled = !hasState;
+    if (el.cityInput) {
+      el.cityInput.disabled = !hasState;
+      if (!hasState) el.cityInput.placeholder = 'Select a state first...';
+    }
   }
 
   function renderStateCitiesDatalist() {
@@ -627,6 +636,7 @@
     }
     el.stateSelect.value = code;
     el.coverFactInput.value = state.factLines.join('\n');
+    syncStep1Availability();
     renderStateCitiesDatalist();
     renderSubregions();
     renderProduceUI();
@@ -860,7 +870,14 @@
 
     // Wizard navigation & breadcrumbs
     el.stepCrumbs.forEach(btn => {
-      btn.addEventListener('click', () => setView('wizard', Number(btn.dataset.gotoStep)));
+      btn.addEventListener('click', () => {
+        const targetStep = Number(btn.dataset.gotoStep);
+        if (targetStep > 1 && !state.stateCode) {
+          el.stateSelect.focus();
+          return;
+        }
+        setView('wizard', targetStep);
+      });
     });
     el.btnStep1Home.addEventListener('click', () => setView('home'));
     el.btnStep1Next.addEventListener('click', () => setView('wizard', 2));

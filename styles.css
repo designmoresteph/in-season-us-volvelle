@@ -126,6 +126,7 @@ button, a.btn-coffee, a.btn-secondary {
 }
 
 .btn-primary:hover { opacity: 0.88; }
+.btn-primary:disabled { opacity: 0.35; cursor: not-allowed; }
 
 .btn-secondary {
   display: inline-flex;
