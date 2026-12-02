@@ -324,15 +324,12 @@
       el.wizIsoHost.style.display = 'none';
       el.wizFlatHost.innerHTML = window.VolvelleEngine.renderLayerSVG({ ...state, spinAngle: 0 }, 'base', 'wiz-b', false);
     } else {
-      el.wizCaption.textContent = 'STEP 03 · STACKING & STYLING YOUR VOLVELLE';
-      el.wizBadge.textContent = '3D ISOMETRIC STACK';
-      el.wizHint.textContent = 'Ready to assemble! Click "Build My Volvelle" to spin it';
-      el.wizFlatHost.style.display = 'none';
-      el.wizIsoHost.style.display = 'flex';
-      el.wizIsoBase.innerHTML = window.VolvelleEngine.renderLayerSVG({ ...state, spinAngle: 0 }, 'base', 'wiso-b', false);
-      el.wizIsoTop.innerHTML = window.VolvelleEngine.renderLayerSVG(state, 'cover', 'wiso-c', false);
-      el.wizIsoBase.style.transform = 'translateY(44px) rotateX(55deg) rotateZ(-16deg)';
-      el.wizIsoTop.style.transform = 'translateY(-44px) rotateX(55deg) rotateZ(-16deg)';
+      el.wizCaption.textContent = 'STEP 03 · STYLING YOUR COVER PLATE';
+      el.wizBadge.textContent = 'TOP LAYER';
+      el.wizHint.textContent = 'Color & cover note update live — click "Build My Volvelle" to assemble & spin';
+      el.wizFlatHost.style.display = 'flex';
+      el.wizIsoHost.style.display = 'none';
+      el.wizFlatHost.innerHTML = window.VolvelleEngine.renderLayerSVG(state, 'cover', 'wiz-c3', false);
     }
   }
 

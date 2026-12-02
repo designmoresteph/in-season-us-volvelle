@@ -319,6 +319,9 @@ button, a.btn-coffee, a.btn-secondary {
   transition: transform 0.14s ease-out;
 }
 
+.iso-layer-base { z-index: 1; }
+.iso-layer-top { z-index: 2; }
+
 .iso-layer svg {
   width: 100%;
   height: 100%;
