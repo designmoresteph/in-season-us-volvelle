@@ -182,12 +182,15 @@
     stateCitiesList: document.getElementById('state-cities-list'),
     cityPinStatus: document.getElementById('city-pin-status'),
     produceSearch: document.getElementById('produce-search'),
-    produceList: document.getElementById('produce-list'),
-    overrideSummary: document.getElementById('override-summary'),
-    includeChipsWrap: document.getElementById('include-chips-wrap'),
-    excludeChipsWrap: document.getElementById('exclude-chips-wrap'),
-    includeChips: document.getElementById('include-chips'),
-    excludeChips: document.getElementById('exclude-chips'),
+    dropzoneOnWheel: document.getElementById('dropzone-on-wheel'),
+    dropzoneOffWheel: document.getElementById('dropzone-off-wheel'),
+    pileOnFruits: document.getElementById('pile-on-fruits'),
+    pileOnVeggies: document.getElementById('pile-on-veggies'),
+    pileOffWheel: document.getElementById('pile-off-wheel'),
+    onWheelCount: document.getElementById('on-wheel-count'),
+    offWheelCount: document.getElementById('off-wheel-count'),
+    onFruitsCount: document.getElementById('on-fruits-count'),
+    onVeggiesCount: document.getElementById('on-veggies-count'),
     customCountLabel: document.getElementById('custom-count-label'),
     btnOpenCustomModal: document.getElementById('btn-open-custom-modal'),
     coverSwatches: document.getElementById('cover-swatches'),
@@ -633,65 +636,71 @@
     el.coverFactInput.value = state.factLines.join('\n');
     renderStateCitiesDatalist();
     renderSubregions();
+    renderProduceUI();
     renderWizardLivePreview();
   }
 
-  // --- PRODUCE PICKER UI ---
+  // --- TWO-ZONE FARMERS' MARKET BASKET UI (ON YOUR WHEEL vs NOT ON YOUR WHEEL) ---
+  function moveItemToWheel(id) {
+    state.excludeIds = state.excludeIds.filter(x => x !== id);
+    if (!state.includeIds.includes(id)) state.includeIds.push(id);
+    renderProduceUI();
+    renderWizardLivePreview();
+  }
+
+  function removeItemFromWheel(id) {
+    state.includeIds = state.includeIds.filter(x => x !== id);
+    if (!state.excludeIds.includes(id)) state.excludeIds.push(id);
+    renderProduceUI();
+    renderWizardLivePreview();
+  }
+
+  function renderPillMarkup(item, isOnWheel, isPinned, isExcluded) {
+    const src = item.dataUrl || item.file;
+    const thumb = src
+      ? `<img src="${src}" alt="" loading="lazy" />`
+      : `<span class="pill-badge-mini">${item.name.slice(0, 2).toUpperCase()}</span>`;
+    const cls = `produce-pill ${isPinned ? 'is-pinned' : ''} ${isExcluded ? 'is-excluded' : ''}`;
+    const actionIcon = isOnWheel ? '&times;' : '+';
+    const actionAttr = isOnWheel ? `data-remove-wheel="${item.id}"` : `data-add-wheel="${item.id}"`;
+    const title = isOnWheel ? 'Click or drag down to remove from your wheel' : 'Click or drag up to add to your wheel';
+    return `<button type="button" class="${cls}" draggable="true" data-drag-id="${item.id}" data-drag-from="${isOnWheel ? 'on' : 'off'}" ${actionAttr} title="${title}">${thumb}<span>${item.name}</span><span class="pill-action-icon">${actionIcon}</span></button>`;
+  }
+
   function renderProduceUI() {
     const allItems = [...state.customItems, ...window.PRODUCE_CATALOG];
-    const catalogMap = Object.fromEntries(allItems.map(i => [i.id, i]));
     const incSet = new Set(state.includeIds);
     const excSet = new Set(state.excludeIds);
 
-    const hasInc = state.includeIds.length > 0;
-    const hasExc = state.excludeIds.length > 0;
-    el.overrideSummary.style.display = (hasInc || hasExc) ? 'flex' : 'none';
-    el.includeChipsWrap.style.display = hasInc ? 'flex' : 'none';
-    el.excludeChipsWrap.style.display = hasExc ? 'flex' : 'none';
+    // Compute exact unique items currently appearing across this state's 12 months
+    const cal = window.VolvelleEngine.computeCalendar(state);
+    const onMap = new Map();
+    cal.forEach(m => m.items.forEach(it => { if (!onMap.has(it.id)) onMap.set(it.id, it); }));
 
-    el.includeChips.innerHTML = state.includeIds.map(id => {
-      const item = catalogMap[id];
-      return item ? `<span class="tag-chip is-include">+ ${item.name} <button type="button" data-remove-inc="${id}" aria-label="Remove">&times;</button></span>` : '';
-    }).join('');
+    const onFruits = [...onMap.values()].filter(i => i.type === 'fruit').sort((a, b) => a.name.localeCompare(b.name));
+    const onVeggies = [...onMap.values()].filter(i => i.type !== 'fruit').sort((a, b) => a.name.localeCompare(b.name));
 
-    el.excludeChips.innerHTML = state.excludeIds.map(id => {
-      const item = catalogMap[id];
-      return item ? `<span class="tag-chip is-exclude">&minus; ${item.name} <button type="button" data-remove-exc="${id}" aria-label="Remove">&times;</button></span>` : '';
-    }).join('');
+    el.onWheelCount.textContent = `${onMap.size} ON WHEEL`;
+    el.onFruitsCount.textContent = String(onFruits.length);
+    el.onVeggiesCount.textContent = String(onVeggies.length);
 
+    el.pileOnFruits.innerHTML = onFruits.map(i => renderPillMarkup(i, true, incSet.has(i.id), false)).join('');
+    el.pileOnVeggies.innerHTML = onVeggies.map(i => renderPillMarkup(i, true, incSet.has(i.id), false)).join('');
+
+    // Everything NOT currently on the wheel (filtered by search + All/Fruits/Veg)
     const q = state.searchQuery.trim().toLowerCase();
-    const filtered = allItems.filter(item => {
-      if (state.filterType !== 'all' && item.type !== state.filterType) return false;
-      if (q && !item.name.toLowerCase().includes(q)) return false;
-      return true;
-    });
+    const offItems = allItems
+      .filter(i => !onMap.has(i.id))
+      .filter(i => state.filterType === 'all' || i.type === state.filterType)
+      .filter(i => !q || i.name.toLowerCase().includes(q))
+      .sort((a, b) => a.name.localeCompare(b.name));
 
-    if (!filtered.length) {
-      el.produceList.innerHTML = `<div style="padding:18px;text-align:center;color:#6B6B68;font-size:12.5px;">No matching produce found. Use <strong>+ Custom Item</strong> below to add it.</div>`;
+    el.offWheelCount.textContent = `${allItems.length - onMap.size} AVAILABLE`;
+
+    if (!offItems.length) {
+      el.pileOffWheel.innerHTML = `<div style="padding:10px;color:#6B6B68;font-size:12px;">No matching items in tray. Try <strong>+ Custom Item</strong> below.</div>`;
     } else {
-      el.produceList.innerHTML = filtered.map(item => {
-        const isInc = incSet.has(item.id);
-        const isExc = excSet.has(item.id);
-        const src = item.dataUrl || item.file;
-        const thumb = src
-          ? `<img class="produce-thumb" src="${src}" alt="" loading="lazy" />`
-          : `<span class="produce-thumb-badge">${item.name.slice(0, 2).toUpperCase()}</span>`;
-        const tag = item.isCustom ? 'CUSTOM' : (item.type === 'fruit' ? 'FRUIT' : 'VEG');
-        return `
-          <div class="produce-row">
-            <div class="produce-row-info">
-              ${thumb}
-              <div>
-                <div class="produce-name">${item.name}</div>
-                <div class="produce-meta">${tag}</div>
-              </div>
-            </div>
-            <div class="produce-actions">
-              <button type="button" class="mini-toggle ${isInc ? 'is-inc-active' : ''}" data-inc="${item.id}">+ Include</button>
-              <button type="button" class="mini-toggle ${isExc ? 'is-exc-active' : ''}" data-exc="${item.id}">&minus; Exclude</button>
-            </div>
-          </div>`;
-      }).join('');
+      el.pileOffWheel.innerHTML = offItems.map(i => renderPillMarkup(i, false, false, excSet.has(i.id))).join('');
     }
 
     el.customCountLabel.textContent = `${state.customItems.length}/${MAX_CUSTOM_ITEMS}`;
@@ -908,40 +917,51 @@
       });
     });
 
-    el.produceList.addEventListener('click', e => {
-      const incBtn = e.target.closest('[data-inc]');
-      const excBtn = e.target.closest('[data-exc]');
-      if (incBtn) {
-        const id = incBtn.dataset.inc;
-        state.excludeIds = state.excludeIds.filter(x => x !== id);
-        state.includeIds = state.includeIds.includes(id)
-          ? state.includeIds.filter(x => x !== id)
-          : [...state.includeIds, id];
-        renderProduceUI();
-        renderWizardLivePreview();
-      } else if (excBtn) {
-        const id = excBtn.dataset.exc;
-        state.includeIds = state.includeIds.filter(x => x !== id);
-        state.excludeIds = state.excludeIds.includes(id)
-          ? state.excludeIds.filter(x => x !== id)
-          : [...state.excludeIds, id];
-        renderProduceUI();
-        renderWizardLivePreview();
-      }
+    // Two-Zone Basket: 1-Click Move + HTML5 Drag-and-Drop
+    el.dropzoneOnWheel.addEventListener('click', e => {
+      const btn = e.target.closest('[data-remove-wheel]');
+      if (btn) removeItemFromWheel(btn.dataset.removeWheel);
     });
 
-    el.overrideSummary.addEventListener('click', e => {
-      const rInc = e.target.closest('[data-remove-inc]');
-      const rExc = e.target.closest('[data-remove-exc]');
-      if (rInc) {
-        state.includeIds = state.includeIds.filter(x => x !== rInc.dataset.removeInc);
-        renderProduceUI();
-        renderWizardLivePreview();
-      } else if (rExc) {
-        state.excludeIds = state.excludeIds.filter(x => x !== rExc.dataset.removeExc);
-        renderProduceUI();
-        renderWizardLivePreview();
-      }
+    el.dropzoneOffWheel.addEventListener('click', e => {
+      const btn = e.target.closest('[data-add-wheel]');
+      if (btn) moveItemToWheel(btn.dataset.addWheel);
+    });
+
+    const handleDragStart = e => {
+      const pill = e.target.closest('[data-drag-id]');
+      if (!pill) return;
+      e.dataTransfer.setData('text/plain', JSON.stringify({
+        id: pill.dataset.dragId,
+        from: pill.dataset.dragFrom
+      }));
+      e.dataTransfer.effectAllowed = 'move';
+    };
+
+    el.dropzoneOnWheel.addEventListener('dragstart', handleDragStart);
+    el.dropzoneOffWheel.addEventListener('dragstart', handleDragStart);
+
+    [
+      { zone: el.dropzoneOnWheel, target: 'on' },
+      { zone: el.dropzoneOffWheel, target: 'off' }
+    ].forEach(({ zone, target }) => {
+      zone.addEventListener('dragover', e => {
+        e.preventDefault();
+        zone.classList.add('is-drag-over');
+      });
+      zone.addEventListener('dragleave', e => {
+        if (!zone.contains(e.relatedTarget)) zone.classList.remove('is-drag-over');
+      });
+      zone.addEventListener('drop', e => {
+        e.preventDefault();
+        zone.classList.remove('is-drag-over');
+        try {
+          const payload = JSON.parse(e.dataTransfer.getData('text/plain') || '{}');
+          if (!payload.id) return;
+          if (target === 'on' && payload.from === 'off') moveItemToWheel(payload.id);
+          if (target === 'off' && payload.from === 'on') removeItemFromWheel(payload.id);
+        } catch (_) {}
+      });
     });
 
     // Step 3 controls

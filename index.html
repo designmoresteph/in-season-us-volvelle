@@ -175,32 +175,45 @@
             </div>
           </section>
 
-          <!-- STEP 2: PRODUCE INCLUDE / EXCLUDE + LIMITED CUSTOM -->
+          <!-- STEP 2: TWO-ZONE FARMERS' MARKET BASKET (ON WHEEL vs NOT ON WHEEL) -->
           <section class="wizard-step-pane" id="wizard-step-2">
             <h2 class="wizard-heading">What do you love&mdash;or avoid?</h2>
-            <p class="wizard-sub">Pin favorites to include in season, or exclude dislikes and allergies.</p>
+            <p class="wizard-sub">Drag or click produce between your wheel and the tray below.</p>
 
-            <div class="override-summary" id="override-summary" style="display:none;">
-              <div class="override-row" id="include-chips-wrap" style="display:none;">
-                <span class="mono-label">INCLUDE:</span>
-                <div class="chips-list" id="include-chips"></div>
+            <!-- TOP ZONE: ON YOUR WHEEL (2 PILES: FRUITS | VEGETABLES) -->
+            <div class="basket-zone" id="dropzone-on-wheel">
+              <div class="basket-zone-head">
+                <span class="field-label" style="margin:0;">ON YOUR WHEEL</span>
+                <span class="mono-label" id="on-wheel-count">0 ITEMS</span>
               </div>
-              <div class="override-row" id="exclude-chips-wrap" style="display:none;">
-                <span class="mono-label">EXCLUDE:</span>
-                <div class="chips-list" id="exclude-chips"></div>
-              </div>
-            </div>
-
-            <div class="catalog-toolbar">
-              <input type="search" id="produce-search" class="text-input" placeholder="Search 115 fruits &amp; vegetables..." />
-              <div class="segmented-control" role="group" aria-label="Filter produce">
-                <button type="button" class="seg-btn is-active" data-filter="all">All</button>
-                <button type="button" class="seg-btn" data-filter="fruit">Fruits</button>
-                <button type="button" class="seg-btn" data-filter="veg">Veg</button>
+              <div class="basket-two-piles">
+                <div class="basket-pile">
+                  <div class="pile-title">FRUITS <span id="on-fruits-count"></span></div>
+                  <div class="pile-chips" id="pile-on-fruits"></div>
+                </div>
+                <div class="basket-pile">
+                  <div class="pile-title">VEGETABLES <span id="on-veggies-count"></span></div>
+                  <div class="pile-chips" id="pile-on-veggies"></div>
+                </div>
               </div>
             </div>
 
-            <div class="produce-list" id="produce-list"></div>
+            <!-- BOTTOM ZONE: NOT ON YOUR WHEEL (SEARCHABLE TRAY) -->
+            <div class="basket-zone basket-zone-off" id="dropzone-off-wheel">
+              <div class="basket-zone-head">
+                <span class="field-label" style="margin:0;">NOT ON YOUR WHEEL</span>
+                <span class="mono-label" id="off-wheel-count">0 ITEMS</span>
+              </div>
+              <div class="catalog-toolbar" style="margin-bottom:8px;">
+                <input type="search" id="produce-search" class="text-input" placeholder="Search fruits &amp; vegetables to add..." />
+                <div class="segmented-control" role="group" aria-label="Filter produce">
+                  <button type="button" class="seg-btn is-active" data-filter="all">All</button>
+                  <button type="button" class="seg-btn" data-filter="fruit">Fruits</button>
+                  <button type="button" class="seg-btn" data-filter="veg">Veg</button>
+                </div>
+              </div>
+              <div class="pile-chips pile-chips-tray" id="pile-off-wheel"></div>
+            </div>
 
             <div class="custom-art-bar">
               <div>
