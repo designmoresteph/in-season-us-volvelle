@@ -341,8 +341,7 @@
     if (el.readyToast) el.readyToast.classList.remove('is-visible');
   }
 
-  function showReadyToast() {
-    if (el.readyToast) el.readyToast.classList.add('is-visible');
+  function highlightPrintButton() {
     if (el.btnPrintPdf) {
       el.btnPrintPdf.classList.remove('btn-print-highlight');
       void el.btnPrintPdf.offsetWidth;
@@ -422,8 +421,8 @@
       runCelebrationSpin(() => {
         el.viewFinal.classList.remove('is-revealing');
         setTimeout(() => {
-          showReadyToast();
-        }, 420);
+          highlightPrintButton();
+        }, 380);
       });
     }, 4150);
   }
