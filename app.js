@@ -527,6 +527,8 @@
   function initControls() {
     el.stateSelect.innerHTML = `<option value="" selected disabled>Select your state...</option>` +
       window.US_STATES.map(s => `<option value="${s.code}">${s.name} (${s.code})</option>`).join('');
+    el.stateSelect.value = '';
+    if (el.cityInput) el.cityInput.value = '';
 
     el.coverSwatches.innerHTML = window.COVER_PALETTES.map(p => `
       <button type="button" class="swatch-btn ${p.hex === state.coverColor ? 'is-active' : ''}" data-color="${p.hex}" aria-label="${p.name}" title="${p.name}">
