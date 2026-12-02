@@ -121,20 +121,24 @@
   <!-- VIEWS 1–3: 3-STEP INTERACTIVE QUESTIONNAIRE + LIVE BUILDING PREVIEW    -->
   <!-- ====================================================================== -->
   <div id="view-wizard" class="app-view no-print">
-    <!-- Step Progress Breadcrumb Bar -->
+    <!-- Minimal 3-Dot Connected Stepper -->
     <div class="wizard-progress-bar">
-      <div class="container wizard-progress-inner">
-        <button type="button" class="step-crumb is-active" data-goto-step="1">
-          <span class="crumb-num">01</span> Location
-        </button>
-        <span class="crumb-sep">&rarr;</span>
-        <button type="button" class="step-crumb" data-goto-step="2">
-          <span class="crumb-num">02</span> Produce
-        </button>
-        <span class="crumb-sep">&rarr;</span>
-        <button type="button" class="step-crumb" data-goto-step="3">
-          <span class="crumb-num">03</span> Cover &amp; Finish
-        </button>
+      <div class="container">
+        <div class="dot-stepper" role="tablist" aria-label="Steps">
+          <div class="dot-stepper-line" aria-hidden="true"></div>
+          <button type="button" class="dot-step is-active" data-goto-step="1" aria-label="Location">
+            <span class="dot-circle"></span>
+            <span class="dot-label">Location</span>
+          </button>
+          <button type="button" class="dot-step" data-goto-step="2" aria-label="Produce">
+            <span class="dot-circle"></span>
+            <span class="dot-label">Produce</span>
+          </button>
+          <button type="button" class="dot-step" data-goto-step="3" aria-label="Cover">
+            <span class="dot-circle"></span>
+            <span class="dot-label">Cover</span>
+          </button>
+        </div>
       </div>
     </div>
 
@@ -144,14 +148,13 @@
         <!-- LEFT: ACTIVE QUESTIONNAIRE STEP -->
         <div class="wizard-form-col">
 
-          <!-- STEP 1: STATE, CLIMATE REGION & OPTIONAL CITY COVER LABEL -->
+          <!-- STEP 1: STATE, CLIMATE REGION & OPTIONAL CITY -->
           <section class="wizard-step-pane is-active" id="wizard-step-1">
-            <span class="mono-label">STEP 01 OF 03 &middot; LOCATION</span>
             <h2 class="wizard-heading">Where are you harvesting?</h2>
-            <p class="wizard-sub">Pick your U.S. state to load its 12-month harvest calendar and state outline. Currently available for the US&mdash;working on making more.</p>
+            <p class="wizard-sub">Currently available for the US. Working on making more.</p>
 
             <div class="field-group">
-              <label for="state-select" class="field-label">U.S. STATE (50 STATES + D.C.)</label>
+              <label for="state-select" class="field-label">U.S. STATE</label>
               <select id="state-select" class="select-input"></select>
             </div>
 
@@ -161,23 +164,21 @@
             </div>
 
             <div class="field-group" style="margin-top:16px;">
-              <label for="city-input" class="field-label">YOUR CITY (OPTIONAL)</label>
+              <label for="city-input" class="field-label">CITY (OPTIONAL)</label>
               <input type="text" id="city-input" list="state-cities-list" class="text-input" maxlength="28" placeholder="e.g. San Francisco, Austin, Brooklyn" autocomplete="off" />
               <datalist id="state-cities-list"></datalist>
-              <span class="field-helper" id="city-pin-status">Adds a pinpoint dot to your state map on the cover.</span>
             </div>
 
             <div class="wizard-nav-row">
               <button type="button" class="btn-secondary" id="btn-step1-home">&larr; Home</button>
-              <button type="button" class="btn-primary" id="btn-step1-next">Next: Customize Produce &rarr;</button>
+              <button type="button" class="btn-primary" id="btn-step1-next">Next &rarr;</button>
             </div>
           </section>
 
           <!-- STEP 2: PRODUCE INCLUDE / EXCLUDE + LIMITED CUSTOM -->
           <section class="wizard-step-pane" id="wizard-step-2">
-            <span class="mono-label">STEP 02 OF 03 &middot; PRODUCE</span>
             <h2 class="wizard-heading">What do you love&mdash;or avoid?</h2>
-            <p class="wizard-sub">Pin favorites to guarantee they appear in season, or exclude dislikes and allergies. Your base harvest wheel updates live.</p>
+            <p class="wizard-sub">Pin favorites to include in season, or exclude dislikes and allergies.</p>
 
             <div class="override-summary" id="override-summary" style="display:none;">
               <div class="override-row" id="include-chips-wrap" style="display:none;">
@@ -211,23 +212,22 @@
 
             <div class="wizard-nav-row">
               <button type="button" class="btn-secondary" id="btn-step2-back">&larr; Back</button>
-              <button type="button" class="btn-primary" id="btn-step2-next">Next: Style Cover &rarr;</button>
+              <button type="button" class="btn-primary" id="btn-step2-next">Next &rarr;</button>
             </div>
           </section>
 
           <!-- STEP 3: COVER COLOR & DID YOU KNOW NOTE -->
           <section class="wizard-step-pane" id="wizard-step-3">
-            <span class="mono-label">STEP 03 OF 03 &middot; COVER &amp; FINISH</span>
-            <h2 class="wizard-heading">Style your cover plate.</h2>
-            <p class="wizard-sub">Pick a matte cardstock color and tweak the local &ldquo;Did You Know?&rdquo; note, then assemble your volvelle.</p>
+            <h2 class="wizard-heading">Style your cover.</h2>
+            <p class="wizard-sub">Pick a color and edit the cover note.</p>
 
             <div class="field-group">
-              <span class="field-label">COVER CARDSTOCK COLOR</span>
+              <span class="field-label">COVER COLOR</span>
               <div class="swatch-row" id="cover-swatches"></div>
             </div>
 
             <div class="field-group" style="margin-top:16px;">
-              <label for="cover-fact-input" class="field-label">COVER &ldquo;DID YOU KNOW?&rdquo; NOTE (4 SHORT LINES)</label>
+              <label for="cover-fact-input" class="field-label">COVER NOTE</label>
               <textarea id="cover-fact-input" class="textarea-input" rows="4" maxlength="160"></textarea>
             </div>
 
@@ -238,16 +238,10 @@
           </section>
         </div>
 
-        <!-- RIGHT: LIVE STEP-BY-STEP BUILDING PREVIEW -->
+        <!-- RIGHT: CLEAN LIVE PREVIEW (ZERO CHROME / ZERO EXTRA TEXT) -->
         <div class="wizard-preview-col">
-          <div class="stage-card">
-            <div class="stage-header">
-              <span class="mono-label" id="wizard-preview-caption">BUILDING COVER PLATE &middot; LIVE PREVIEW</span>
-              <span class="mono-label" id="wizard-preview-badge">LAYER 2 OF 2</span>
-            </div>
-
+          <div class="stage-card stage-card-clean">
             <div class="wizard-stage-body" id="wizard-stage-body">
-              <!-- Live SVG layer preview (Cover on Step 1, Base Wheel on Step 2, Isometric Stack on Step 3) -->
               <div class="wizard-flat-preview" id="wizard-flat-host"></div>
 
               <div class="wizard-iso-preview" id="wizard-iso-host" style="display:none;">
@@ -256,10 +250,6 @@
                   <div class="iso-layer iso-layer-base" id="wiz-iso-base"></div>
                 </div>
               </div>
-            </div>
-
-            <div class="stage-footer">
-              <span class="stage-hint" id="wizard-preview-hint">State outline &amp; cover label update as you type</span>
             </div>
           </div>
         </div>

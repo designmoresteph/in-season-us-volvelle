@@ -324,23 +324,14 @@
     };
 
     if (state.wizardStep === 1) {
-      el.wizCaption.textContent = 'STEP 01 · BUILDING YOUR COVER PLATE';
-      el.wizBadge.textContent = 'TOP LAYER';
-      el.wizHint.textContent = 'State outline & optional city label update live as you type';
       el.wizFlatHost.style.display = 'flex';
       el.wizIsoHost.style.display = 'none';
       el.wizFlatHost.innerHTML = window.VolvelleEngine.renderLayerSVG(previewConfig, 'cover', 'wiz-c', false);
     } else if (state.wizardStep === 2) {
-      el.wizCaption.textContent = 'STEP 02 · BUILDING YOUR 12-MONTH HARVEST WHEEL';
-      el.wizBadge.textContent = 'BASE LAYER · 120 SLOTS';
-      el.wizHint.textContent = 'Included & excluded produce swap into your 12 monthly wedges live';
       el.wizFlatHost.style.display = 'flex';
       el.wizIsoHost.style.display = 'none';
       el.wizFlatHost.innerHTML = window.VolvelleEngine.renderLayerSVG({ ...state, spinAngle: 0 }, 'base', 'wiz-b', false);
     } else {
-      el.wizCaption.textContent = 'STEP 03 · STYLING YOUR COVER PLATE';
-      el.wizBadge.textContent = 'TOP LAYER';
-      el.wizHint.textContent = 'Color & cover note update live — click "Build My Volvelle" to assemble & spin';
       el.wizFlatHost.style.display = 'flex';
       el.wizIsoHost.style.display = 'none';
       el.wizFlatHost.innerHTML = window.VolvelleEngine.renderLayerSVG(state, 'cover', 'wiz-c3', false);

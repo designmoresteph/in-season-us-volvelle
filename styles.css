@@ -1746,3 +1746,81 @@ button, a.btn-coffee, a.btn-secondary {
   .theater-layer svg { width: 300px; height: 300px; }
   .ready-toast { left: 16px; right: 16px; bottom: 16px; }
 }
+
+
+/* ============================================================================
+   MINIMAL 3-DOT CONNECTED STEPPER
+   ============================================================================ */
+.dot-stepper {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  max-width: 340px;
+  margin: 0 auto;
+  padding: 14px 0 12px;
+}
+
+.dot-stepper-line {
+  position: absolute;
+  top: 20px;
+  left: 26px;
+  right: 26px;
+  height: 1px;
+  background: #D4D3CE;
+  z-index: 0;
+}
+
+.dot-step {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  background: none;
+  border: none;
+  padding: 0 6px;
+  color: var(--muted);
+}
+
+.dot-circle {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #FFFFFF;
+  border: 1.5px solid #BDBCB6;
+  transition: all 0.18s ease;
+}
+
+.dot-step:hover .dot-circle {
+  border-color: var(--ink);
+}
+
+.dot-step.is-active .dot-circle {
+  background: var(--ink);
+  border-color: var(--ink);
+  transform: scale(1.15);
+}
+
+.dot-step.is-done .dot-circle {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.dot-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.dot-step.is-active .dot-label {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.stage-card-clean {
+  background: transparent;
+  border: none;
+}
