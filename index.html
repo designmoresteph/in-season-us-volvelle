@@ -409,8 +409,9 @@
       <div class="modal-body">
         <div class="field-row-2">
           <div class="field-group">
-            <label for="custom-name-input" class="field-label">PRODUCE NAME</label>
-            <input type="text" id="custom-name-input" class="text-input" maxlength="20" placeholder="e.g. Pawpaw, Ramps, Yuzu" />
+            <label for="custom-name-input" class="field-label">VERIFIED PRODUCE NAME</label>
+            <input type="text" id="custom-name-input" list="verified-produce-list" class="text-input" maxlength="24" placeholder="e.g. Pawpaw, Ramps, Hatch Chile" autocomplete="off" />
+            <datalist id="verified-produce-list"></datalist>
           </div>
           <div class="field-group">
             <label for="custom-type-select" class="field-label">CATEGORY</label>
@@ -420,6 +421,7 @@
             </select>
           </div>
         </div>
+        <div id="custom-validation-msg" class="field-helper" style="margin:-6px 0 12px;color:#9E3A2B;min-height:16px;"></div>
 
         <div class="field-group">
           <span class="field-label">PEAK HARVEST MONTHS</span>

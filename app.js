@@ -7,6 +7,111 @@
   const MAX_CUSTOM_ITEMS = 3;
   const CURRENT_MONTH_IDX = new Date().getMonth();
 
+  // Strict curated allowlist of verified regional edible fruits, vegetables, herbs, mushrooms & nuts
+  // Prevents off-topic, NSFW, or prompt-injection inputs from ever being added or sent to Nano Banana
+  const VERIFIED_LOCAL_PRODUCE = [
+    // Regional Fruits
+    { name: 'Pawpaw', type: 'fruit', months: [7, 8, 9] },
+    { name: 'Marionberry', type: 'fruit', months: [6, 7] },
+    { name: 'Muscadine', type: 'fruit', months: [7, 8, 9] },
+    { name: 'Scuppernong', type: 'fruit', months: [7, 8, 9] },
+    { name: 'Satsuma', type: 'fruit', months: [10, 11, 0] },
+    { name: 'Yuzu', type: 'fruit', months: [10, 11, 0] },
+    { name: 'Bergamot', type: 'fruit', months: [11, 0, 1] },
+    { name: 'Calamondin', type: 'fruit', months: [10, 11, 0, 1] },
+    { name: 'Huckleberry', type: 'fruit', months: [6, 7, 8] },
+    { name: 'Cloudberry', type: 'fruit', months: [6, 7] },
+    { name: 'Serviceberry', type: 'fruit', months: [5, 6] },
+    { name: 'Salmonberry', type: 'fruit', months: [4, 5, 6] },
+    { name: 'Thimbleberry', type: 'fruit', months: [5, 6, 7] },
+    { name: 'Chokecherry', type: 'fruit', months: [7, 8] },
+    { name: 'Mayhaw', type: 'fruit', months: [3, 4] },
+    { name: 'Lingonberry', type: 'fruit', months: [7, 8, 9] },
+    { name: 'Lychee', type: 'fruit', months: [4, 5, 6] },
+    { name: 'Longan', type: 'fruit', months: [6, 7, 8] },
+    { name: 'Rambutan', type: 'fruit', months: [6, 7, 8, 9] },
+    { name: 'Mamey', type: 'fruit', months: [4, 5, 6, 7] },
+    { name: 'Sapodilla', type: 'fruit', months: [1, 2, 3, 4] },
+    { name: 'Soursop', type: 'fruit', months: [5, 6, 7, 8] },
+    { name: 'Jackfruit', type: 'fruit', months: [5, 6, 7, 8] },
+    { name: 'Breadfruit', type: 'fruit', months: [6, 7, 8, 9] },
+    { name: 'Pineapple', type: 'fruit', months: [3, 4, 5, 6, 7] },
+    { name: 'Banana', type: 'fruit', months: [0, 1, 2, 3, 4, 5] },
+    { name: 'Coconut', type: 'fruit', months: [8, 9, 10, 11] },
+    { name: 'Black Currant', type: 'fruit', months: [5, 6, 7] },
+    { name: 'Crabapple', type: 'fruit', months: [8, 9, 10] },
+    { name: 'Damson Plum', type: 'fruit', months: [7, 8] },
+    { name: 'Mirabelle', type: 'fruit', months: [7, 8] },
+    { name: 'Pomelo', type: 'fruit', months: [11, 0, 1, 2] },
+    { name: 'Buddha Hand', type: 'fruit', months: [10, 11, 0] },
+    { name: 'Finger Lime', type: 'fruit', months: [8, 9, 10, 11] },
+    { name: 'Aronia Berry', type: 'fruit', months: [7, 8, 9] },
+    // Regional Vegetables, Herbs, Mushrooms & Nuts
+    { name: 'Ramps', type: 'veg', months: [3, 4] },
+    { name: 'Hatch Chile', type: 'veg', months: [7, 8, 9] },
+    { name: 'Fiddlehead', type: 'veg', months: [3, 4, 5] },
+    { name: 'Vidalia Onion', type: 'veg', months: [3, 4, 5, 6] },
+    { name: 'Kabocha', type: 'veg', months: [8, 9, 10, 11] },
+    { name: 'Honeynut', type: 'veg', months: [8, 9, 10, 11] },
+    { name: 'Spaghetti Squash', type: 'veg', months: [8, 9, 10, 11] },
+    { name: 'Pattypan', type: 'veg', months: [5, 6, 7, 8] },
+    { name: 'Hubbard Squash', type: 'veg', months: [9, 10, 11, 0] },
+    { name: 'Celeriac', type: 'veg', months: [9, 10, 11, 0, 1] },
+    { name: 'Rutabaga', type: 'veg', months: [9, 10, 11, 0, 1] },
+    { name: 'Salsify', type: 'veg', months: [9, 10, 11, 0] },
+    { name: 'Sunchoke', type: 'veg', months: [10, 11, 0, 1, 2] },
+    { name: 'Burdock', type: 'veg', months: [9, 10, 11] },
+    { name: 'Taro', type: 'veg', months: [8, 9, 10, 11] },
+    { name: 'Ube', type: 'veg', months: [9, 10, 11, 0] },
+    { name: 'Lotus Root', type: 'veg', months: [8, 9, 10, 11] },
+    { name: 'Bitter Melon', type: 'veg', months: [6, 7, 8, 9] },
+    { name: 'Nopales', type: 'veg', months: [3, 4, 5, 6, 7] },
+    { name: 'Endive', type: 'veg', months: [10, 11, 0, 1, 2] },
+    { name: 'Escarole', type: 'veg', months: [9, 10, 11, 0, 1] },
+    { name: 'Tatsoi', type: 'veg', months: [2, 3, 4, 9, 10] },
+    { name: 'Mizuna', type: 'veg', months: [2, 3, 4, 9, 10] },
+    { name: 'Gai Lan', type: 'veg', months: [2, 3, 4, 9, 10, 11] },
+    { name: 'Dandelion', type: 'veg', months: [2, 3, 4, 5] },
+    { name: 'Purslane', type: 'veg', months: [5, 6, 7, 8] },
+    { name: 'Sorrel', type: 'veg', months: [3, 4, 5, 6] },
+    { name: 'Nettles', type: 'veg', months: [2, 3, 4] },
+    { name: 'Garlic Scape', type: 'veg', months: [4, 5, 6] },
+    { name: 'Lima Bean', type: 'veg', months: [6, 7, 8, 9] },
+    { name: 'Black-Eyed Pea', type: 'veg', months: [6, 7, 8, 9] },
+    { name: 'Serrano', type: 'veg', months: [6, 7, 8, 9] },
+    { name: 'Shishito', type: 'veg', months: [6, 7, 8, 9] },
+    { name: 'Padrón Pepper', type: 'veg', months: [6, 7, 8, 9] },
+    { name: 'Fresno Chile', type: 'veg', months: [6, 7, 8, 9] },
+    { name: 'Horseradish', type: 'veg', months: [9, 10, 11, 2, 3] },
+    { name: 'Turmeric', type: 'veg', months: [9, 10, 11, 0] },
+    { name: 'Lemongrass', type: 'veg', months: [6, 7, 8, 9] },
+    { name: 'Basil', type: 'veg', months: [5, 6, 7, 8, 9] },
+    { name: 'Cilantro', type: 'veg', months: [3, 4, 5, 8, 9, 10] },
+    { name: 'Mint', type: 'veg', months: [4, 5, 6, 7, 8, 9] },
+    { name: 'Dill', type: 'veg', months: [4, 5, 6, 7, 8] },
+    { name: 'Chives', type: 'veg', months: [3, 4, 5, 6, 7] },
+    { name: 'Sage', type: 'veg', months: [5, 6, 7, 8, 9, 10] },
+    { name: 'Rosemary', type: 'veg', months: [0, 1, 2, 9, 10, 11] },
+    { name: 'Thyme', type: 'veg', months: [4, 5, 6, 7, 8, 9] },
+    { name: 'Tarragon', type: 'veg', months: [4, 5, 6, 7] },
+    { name: 'Parsley', type: 'veg', months: [3, 4, 5, 8, 9, 10] },
+    { name: 'Oregano', type: 'veg', months: [5, 6, 7, 8, 9] },
+    { name: 'Lion’s Mane', type: 'veg', months: [8, 9, 10, 11] },
+    { name: 'Oyster Mushroom', type: 'veg', months: [8, 9, 10, 11, 0] },
+    { name: 'Maitake', type: 'veg', months: [8, 9, 10] },
+    { name: 'Porcini', type: 'veg', months: [7, 8, 9, 10] },
+    { name: 'Matsutake', type: 'veg', months: [8, 9, 10] },
+    { name: 'Pecan', type: 'veg', months: [9, 10, 11] },
+    { name: 'Hazelnut', type: 'veg', months: [8, 9, 10] },
+    { name: 'Chestnut', type: 'veg', months: [9, 10, 11] },
+    { name: 'Walnut', type: 'veg', months: [8, 9, 10] },
+    { name: 'Pistachio', type: 'veg', months: [8, 9] }
+  ];
+
+  const VERIFIED_PRODUCE_MAP = Object.fromEntries(
+    VERIFIED_LOCAL_PRODUCE.map(p => [p.name.toLowerCase(), p])
+  );
+
   const state = {
     view: 'home',       // 'home' | 'wizard' | 'final'
     wizardStep: 1,      // 1 | 2 | 3
@@ -113,6 +218,8 @@
     btnCancelModal: document.getElementById('btn-cancel-modal'),
     btnSaveCustom: document.getElementById('btn-save-custom'),
     customNameInput: document.getElementById('custom-name-input'),
+    verifiedProduceList: document.getElementById('verified-produce-list'),
+    customValidationMsg: document.getElementById('custom-validation-msg'),
     customTypeSelect: document.getElementById('custom-type-select'),
     customMonthsGrid: document.getElementById('custom-months-grid'),
     customFileInput: document.getElementById('custom-file-input'),
@@ -326,6 +433,14 @@
       `<button type="button" class="month-btn" data-m="${i}">${m.slice(0, 3)}</button>`
     ).join('');
 
+    if (el.verifiedProduceList) {
+      el.verifiedProduceList.innerHTML = VERIFIED_LOCAL_PRODUCE
+        .slice()
+        .sort((a, b) => a.name.localeCompare(b.name))
+        .map(p => `<option value="${p.name}"></option>`)
+        .join('');
+    }
+
     renderModalMonths();
   }
 
@@ -494,8 +609,33 @@
     `).join('');
   }
 
+  function validateCustomProduce(raw) {
+    const cleaned = String(raw || '').trim();
+    if (!cleaned) return { ok: false, msg: 'Choose a verified fruit, vegetable, herb, mushroom, or nut from the list.' };
+    const low = cleaned.toLowerCase();
+    // Check if already in the 115 bundled illustrations
+    const existing = window.PRODUCE_CATALOG.find(p => p.name.toLowerCase() === low);
+    if (existing) {
+      return { ok: false, msg: `"${existing.name}" is already in our 115-illustration library — search for it in Step 02!` };
+    }
+    const verified = VERIFIED_PRODUCE_MAP[low];
+    if (!verified) {
+      return { ok: false, msg: 'To keep wheels food-safe and on-theme, please pick a verified regional produce item from the suggestions.' };
+    }
+    return { ok: true, item: verified };
+  }
+
   function updateNanoPrompt() {
-    const nm = el.customNameInput.value.trim() || '[produce]';
+    const check = validateCustomProduce(el.customNameInput.value);
+    const nm = check.ok ? check.item.name : '[produce]';
+    if (el.customValidationMsg) {
+      el.customValidationMsg.textContent = el.customNameInput.value.trim() && !check.ok ? check.msg : '';
+    }
+    if (check.ok) {
+      el.customTypeSelect.value = check.item.type;
+      modalDraftMonths = [...check.item.months];
+      renderModalMonths();
+    }
     el.nanoPromptPreview.textContent = `Side-profile botanical risograph & speckled gouache illustration of a single fresh ${nm}, warm matte paper ink, isolated on pure transparent background, no shadow, no text.`;
   }
 
@@ -508,6 +648,7 @@
     el.customFileInput.value = '';
     el.customFileLabel.textContent = 'Upload transparent PNG sprite (or leave blank for monogram badge)';
     el.nanoStatus.textContent = '';
+    if (el.customValidationMsg) el.customValidationMsg.textContent = '';
     renderModalMonths();
     updateNanoPrompt();
     el.customModal.classList.add('is-open');
@@ -522,7 +663,13 @@
 
   async function generateWithGemini() {
     const apiKey = el.geminiApiKey.value.trim();
-    const name = el.customNameInput.value.trim();
+    const check = validateCustomProduce(el.customNameInput.value);
+    if (!check.ok) {
+      el.nanoStatus.textContent = check.msg;
+      if (el.customValidationMsg) el.customValidationMsg.textContent = check.msg;
+      return;
+    }
+    const name = check.item.name;
     if (!name) { el.nanoStatus.textContent = 'Enter a produce name first.'; return; }
     if (!apiKey) { el.nanoStatus.textContent = 'Paste a Gemini API key above, or copy the prompt and upload a PNG.'; return; }
     el.nanoStatus.textContent = 'Generating botanical risograph illustration...';
@@ -781,11 +928,15 @@
     });
     el.btnGenerateNano.addEventListener('click', generateWithGemini);
     el.btnSaveCustom.addEventListener('click', () => {
-      const name = el.customNameInput.value.trim();
-      if (!name) { el.customNameInput.focus(); return; }
+      const check = validateCustomProduce(el.customNameInput.value);
+      if (!check.ok) {
+        if (el.customValidationMsg) el.customValidationMsg.textContent = check.msg;
+        el.customNameInput.focus();
+        return;
+      }
       const id = `custom_${Date.now()}`;
       state.customItems.push({
-        id, name,
+        id, name: check.item.name,
         type: el.customTypeSelect.value,
         dataUrl: modalDraftDataUrl,
         months: [...modalDraftMonths].sort((a, b) => a - b),
