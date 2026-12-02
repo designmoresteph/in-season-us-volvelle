@@ -1,12 +1,15 @@
 // ============================================================================
-// IN SEASON — U.S. SEASONAL VOLVELLE MAKER (APP CONTROLLER)
-// Zero-backend, zero-save interactive customizer + 1:1 PDF print flow
+// IN SEASON — U.S. SEASONAL VOLVELLE MAKER (MULTI-STEP WIZARD + FINAL REVEAL)
+// Home → Step 1 (Location) → Step 2 (Produce) → Step 3 (Cover) → Final Spin
 // ============================================================================
 
 (function () {
   const MAX_CUSTOM_ITEMS = 3;
+  const CURRENT_MONTH_IDX = new Date().getMonth();
 
   const state = {
+    view: 'home',       // 'home' | 'wizard' | 'final'
+    wizardStep: 1,      // 1 | 2 | 3
     stateCode: 'CA',
     subregionId: 'norcal',
     regionOverride: 'california',
@@ -15,26 +18,75 @@
     factLines: [...window.US_STATES_BY_CODE.CA.fact],
     includeIds: [],
     excludeIds: [],
-    customItems: [], // { id, name, type, dataUrl, months }
-    spinAngle: 0,
+    customItems: [],
+    spinAngle: CURRENT_MONTH_IDX * 30,
     viewMode: '2d',
     splitMM: 56,
     filterType: 'all',
     searchQuery: '',
     printOpts: { cutlines: true, hatch: true, crosshairs: true },
-    previewOpen: false
+    previewOpen: false,
+    isTypingCity: false
   };
 
-  // Modal draft state
   let modalDraftDataUrl = '';
   let modalDraftMonths = [5, 6, 7];
+  let spinAnimFrame = null;
 
   // --- DOM REFERENCES ---
   const el = {
+    // Views
+    viewHome: document.getElementById('view-home'),
+    viewWizard: document.getElementById('view-wizard'),
+    viewFinal: document.getElementById('view-final'),
+    // Nav
+    navBrandHome: document.getElementById('nav-brand-home'),
+    navWhatBtn: document.getElementById('nav-what-btn'),
+    navAboutBtn: document.getElementById('nav-about-btn'),
+    navMakeBtn: document.getElementById('nav-make-btn'),
+    btnStartWizard: document.getElementById('btn-start-wizard'),
+    btnAboutStart: document.getElementById('btn-about-start'),
+    // Wizard step controls
+    stepPanes: [
+      document.getElementById('wizard-step-1'),
+      document.getElementById('wizard-step-2'),
+      document.getElementById('wizard-step-3')
+    ],
+    stepCrumbs: document.querySelectorAll('[data-goto-step]'),
+    btnStep1Home: document.getElementById('btn-step1-home'),
+    btnStep1Next: document.getElementById('btn-step1-next'),
+    btnStep2Back: document.getElementById('btn-step2-back'),
+    btnStep2Next: document.getElementById('btn-step2-next'),
+    btnStep3Back: document.getElementById('btn-step3-back'),
+    btnSubmitVolvelle: document.getElementById('btn-submit-volvelle'),
+    // Wizard live preview
+    wizCaption: document.getElementById('wizard-preview-caption'),
+    wizBadge: document.getElementById('wizard-preview-badge'),
+    wizHint: document.getElementById('wizard-preview-hint'),
+    wizFlatHost: document.getElementById('wizard-flat-host'),
+    wizIsoHost: document.getElementById('wizard-iso-host'),
+    wizIsoTop: document.getElementById('wiz-iso-top'),
+    wizIsoBase: document.getElementById('wiz-iso-base'),
+    // Form inputs
     stateSelect: document.getElementById('state-select'),
     subregionGroup: document.getElementById('subregion-group'),
     subregionPills: document.getElementById('subregion-pills'),
     quickStates: document.getElementById('quick-states'),
+    coverSubtitleInput: document.getElementById('cover-subtitle-input'),
+    produceSearch: document.getElementById('produce-search'),
+    produceList: document.getElementById('produce-list'),
+    overrideSummary: document.getElementById('override-summary'),
+    includeChipsWrap: document.getElementById('include-chips-wrap'),
+    excludeChipsWrap: document.getElementById('exclude-chips-wrap'),
+    includeChips: document.getElementById('include-chips'),
+    excludeChips: document.getElementById('exclude-chips'),
+    customCountLabel: document.getElementById('custom-count-label'),
+    btnOpenCustomModal: document.getElementById('btn-open-custom-modal'),
+    coverSwatches: document.getElementById('cover-swatches'),
+    coverFactInput: document.getElementById('cover-fact-input'),
+    // Final reveal
+    finalTitle: document.getElementById('final-title'),
+    finalSummaryList: document.getElementById('final-summary-list'),
     wheel2dHost: document.getElementById('wheel-2d-host'),
     wheel3dHost: document.getElementById('wheel-3d-host'),
     isoTopHost: document.getElementById('iso-top-host'),
@@ -45,23 +97,11 @@
     monthStrip: document.getElementById('month-strip'),
     btnView2d: document.getElementById('btn-view-2d'),
     btnView3d: document.getElementById('btn-view-3d'),
-    produceSearch: document.getElementById('produce-search'),
-    produceList: document.getElementById('produce-list'),
-    overrideSummary: document.getElementById('override-summary'),
-    includeChipsWrap: document.getElementById('include-chips-wrap'),
-    excludeChipsWrap: document.getElementById('exclude-chips-wrap'),
-    includeChips: document.getElementById('include-chips'),
-    excludeChips: document.getElementById('exclude-chips'),
-    customCountLabel: document.getElementById('custom-count-label'),
-    btnOpenCustomModal: document.getElementById('btn-open-custom-modal'),
-    coverSubtitleInput: document.getElementById('cover-subtitle-input'),
-    coverSwatches: document.getElementById('cover-swatches'),
-    coverFactInput: document.getElementById('cover-fact-input'),
+    btnReplaySpin: document.getElementById('btn-replay-spin'),
     optCutlines: document.getElementById('opt-cutlines'),
     optHatch: document.getElementById('opt-hatch'),
     optCrosshairs: document.getElementById('opt-crosshairs'),
     btnPrintPdf: document.getElementById('btn-print-pdf'),
-    navPrintBtn: document.getElementById('nav-print-btn'),
     btnToggleSheets: document.getElementById('btn-toggle-sheets'),
     btnClosePreview: document.getElementById('btn-close-preview'),
     btnPreviewPrint: document.getElementById('btn-preview-print'),
@@ -89,8 +129,7 @@
   }
 
   function getActiveMonthIdx() {
-    const a = normAngle(state.spinAngle);
-    return Math.round(a / 30) % 12;
+    return Math.round(normAngle(state.spinAngle) / 30) % 12;
   }
 
   function splitFactText(text) {
@@ -111,58 +150,153 @@
     return lines.slice(0, 4);
   }
 
-  // --- INITIALIZE STATIC CONTROLS ---
-  function initControls() {
-    // 1. State dropdown (50 states + DC)
-    el.stateSelect.innerHTML = window.US_STATES.map(s =>
-      `<option value="${s.code}" ${s.code === state.stateCode ? 'selected' : ''}>${s.name} (${s.code})</option>`
-    ).join('');
+  // --- VIEW & STEP ROUTING ---
+  function setView(viewName, stepNum) {
+    state.view = viewName;
+    if (typeof stepNum === 'number') state.wizardStep = stepNum;
 
-    // 2. Cover color swatches
-    el.coverSwatches.innerHTML = window.COVER_PALETTES.map(p => `
-      <button type="button" class="swatch-btn ${p.hex === state.coverColor ? 'is-active' : ''}" data-color="${p.hex}">
-        <span class="swatch-dot" style="background:${p.hex}"></span>${p.name}
-      </button>
-    `).join('');
+    el.viewHome.classList.toggle('is-active', viewName === 'home');
+    el.viewWizard.classList.toggle('is-active', viewName === 'wizard');
+    el.viewFinal.classList.toggle('is-active', viewName === 'final');
 
-    // 3. Cover inputs
-    el.coverSubtitleInput.value = state.coverSubtitle;
-    el.coverFactInput.value = state.factLines.join('\n');
+    // Update top nav CTA text contextually
+    el.navMakeBtn.textContent = viewName === 'final' ? 'Print 1:1 PDF →' : 'Make Your Own →';
 
-    // 4. Month strip
-    el.monthStrip.innerHTML = window.MONTH_NAMES.map((m, i) =>
-      `<button type="button" class="month-btn" data-m="${i}">${m.slice(0, 3)}</button>`
-    ).join('');
+    if (viewName !== 'final') {
+      state.previewOpen = false;
+      el.printPreviewWrapper.classList.remove('is-visible');
+      el.btnToggleSheets.textContent = 'Preview 3 Print Sheets';
+    }
 
-    // 5. Custom modal months
-    renderModalMonths();
+    if (viewName === 'wizard') {
+      renderWizardStep();
+    } else if (viewName === 'final') {
+      renderFinalView();
+    }
+
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  // --- RENDER WHEEL + PRINT SHEETS ---
-  function renderWheel() {
+  function renderWizardStep() {
+    el.stepPanes.forEach((pane, idx) => {
+      pane.classList.toggle('is-active', idx + 1 === state.wizardStep);
+    });
+    el.stepCrumbs.forEach(crumb => {
+      const s = Number(crumb.dataset.gotoStep);
+      crumb.classList.toggle('is-active', s === state.wizardStep);
+      crumb.classList.toggle('is-done', s < state.wizardStep);
+    });
+    renderWizardLivePreview();
+  }
+
+  // --- LIVE STEP-BY-STEP VISUAL PREVIEW ---
+  function renderWizardLivePreview() {
+    const previewConfig = {
+      ...state,
+      // Show a subtle live typing caret on Step 1 when editing the city/cover label
+      coverSubtitle: (state.wizardStep === 1 && state.isTypingCity)
+        ? (state.coverSubtitle || '') + '|'
+        : state.coverSubtitle
+    };
+
+    if (state.wizardStep === 1) {
+      el.wizCaption.textContent = 'STEP 01 · BUILDING YOUR COVER PLATE';
+      el.wizBadge.textContent = 'TOP LAYER';
+      el.wizHint.textContent = 'State outline & optional city label update live as you type';
+      el.wizFlatHost.style.display = 'flex';
+      el.wizIsoHost.style.display = 'none';
+      el.wizFlatHost.innerHTML = window.VolvelleEngine.renderLayerSVG(previewConfig, 'cover', 'wiz-c', false);
+    } else if (state.wizardStep === 2) {
+      el.wizCaption.textContent = 'STEP 02 · BUILDING YOUR 12-MONTH HARVEST WHEEL';
+      el.wizBadge.textContent = 'BASE LAYER · 120 SLOTS';
+      el.wizHint.textContent = 'Included & excluded produce swap into your 12 monthly wedges live';
+      el.wizFlatHost.style.display = 'flex';
+      el.wizIsoHost.style.display = 'none';
+      el.wizFlatHost.innerHTML = window.VolvelleEngine.renderLayerSVG({ ...state, spinAngle: 0 }, 'base', 'wiz-b', false);
+    } else {
+      el.wizCaption.textContent = 'STEP 03 · STACKING & STYLING YOUR VOLVELLE';
+      el.wizBadge.textContent = '3D ISOMETRIC STACK';
+      el.wizHint.textContent = 'Ready to assemble! Click "Build My Volvelle" to spin it';
+      el.wizFlatHost.style.display = 'none';
+      el.wizIsoHost.style.display = 'flex';
+      el.wizIsoBase.innerHTML = window.VolvelleEngine.renderLayerSVG({ ...state, spinAngle: 0 }, 'base', 'wiso-b', false);
+      el.wizIsoTop.innerHTML = window.VolvelleEngine.renderLayerSVG(state, 'cover', 'wiso-c', false);
+      el.wizIsoBase.style.transform = 'translateY(44px) rotateX(55deg) rotateZ(-16deg)';
+      el.wizIsoTop.style.transform = 'translateY(-44px) rotateX(55deg) rotateZ(-16deg)';
+    }
+  }
+
+  // --- CELEBRATION SPIN ANIMATION ON FINAL SUBMIT ---
+  function runCelebrationSpin() {
+    if (spinAnimFrame) cancelAnimationFrame(spinAnimFrame);
+
+    // Ensure 2D wheel is shown for the celebratory spin
+    state.viewMode = '2d';
+    el.btnView2d.classList.add('is-active');
+    el.btnView3d.classList.remove('is-active');
+    el.wheel2dHost.style.display = 'flex';
+    el.wheel3dHost.style.display = 'none';
+
+    const targetAngle = CURRENT_MONTH_IDX * 30;
+    const startAngle = targetAngle - 420; // Full 360°+ joyful flick landing on today's month!
+    const duration = 1750;
+    const startTime = performance.now();
+
+    function easeOutBackSoft(t) {
+      // Smooth deceleration with a tiny tactile paper-detent settle
+      const c1 = 0.85;
+      const c3 = c1 + 1;
+      return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+    }
+
+    function tick(now) {
+      const p = Math.min(1, (now - startTime) / duration);
+      const eased = easeOutBackSoft(p);
+      state.spinAngle = startAngle + (targetAngle - startAngle) * eased;
+      renderFinalWheelOnly();
+      if (p < 1) {
+        spinAnimFrame = requestAnimationFrame(tick);
+      } else {
+        state.spinAngle = targetAngle;
+        renderFinalWheelOnly();
+        spinAnimFrame = null;
+      }
+    }
+
+    spinAnimFrame = requestAnimationFrame(tick);
+  }
+
+  function renderFinalWheelOnly() {
     const activeIdx = getActiveMonthIdx();
     const angle = normAngle(state.spinAngle);
     el.stageReadout.textContent = `${window.MONTH_NAMES[activeIdx]} · ${angle}°`;
-
-    // 2D Composite SVG
     el.wheel2dHost.innerHTML = window.VolvelleEngine.renderComposite2DSVG(state, 'v2d');
-
-    // 3D Isometric Stack SVGs
     el.isoBaseHost.innerHTML = window.VolvelleEngine.renderLayerSVG(state, 'base', 'iso-b', false);
     el.isoTopHost.innerHTML = window.VolvelleEngine.renderLayerSVG(state, 'cover', 'iso-c', false);
     updateIsoTransform();
 
-    // Active month highlight
     el.monthStrip.querySelectorAll('.month-btn').forEach(btn => {
       btn.classList.toggle('is-active', Number(btn.dataset.m) === activeIdx);
     });
+  }
 
-    // Quick state highlight
-    el.quickStates.querySelectorAll('.chip-btn').forEach(btn => {
-      btn.classList.toggle('is-active', btn.dataset.state === state.stateCode);
-    });
+  function renderFinalView() {
+    const st = window.US_STATES_BY_CODE[state.stateCode] || window.US_STATES_BY_CODE.CA;
+    const label = (state.coverSubtitle || st.name).trim();
+    el.finalTitle.textContent = `In Season — ${label}`;
 
-    // Always keep print sheets in sync for instant 1-click PDF export
+    const palette = window.COVER_PALETTES.find(p => p.hex === state.coverColor);
+    const incCount = state.includeIds.length;
+    const excCount = state.excludeIds.length;
+    el.finalSummaryList.innerHTML = `
+      <div class="final-summary-row"><span>State</span><span>${st.name} (${st.code})</span></div>
+      <div class="final-summary-row"><span>Cover Label</span><span>${label.toUpperCase()}</span></div>
+      <div class="final-summary-row"><span>Cardstock Color</span><span>${palette ? palette.name : state.coverColor}</span></div>
+      <div class="final-summary-row"><span>Produce Tweaks</span><span>+${incCount} included · &minus;${excCount} excluded</span></div>
+      <div class="final-summary-row"><span>Print Size</span><span>8.5&Prime; &times; 11&Prime; (3 pages, 1:1 scale)</span></div>
+    `;
+
+    renderFinalWheelOnly();
     el.printSheetsHost.innerHTML = window.VolvelleEngine.renderPrintDossierHTML(state, state.printOpts);
   }
 
@@ -173,14 +307,92 @@
     el.isoSplitVal.textContent = `${state.splitMM} MM`;
   }
 
-  // --- RENDER PRODUCE PICKER & INCLUDE/EXCLUDE CHIPS ---
+  // --- INITIALIZE STATIC CONTROLS ---
+  function initControls() {
+    el.stateSelect.innerHTML = window.US_STATES.map(s =>
+      `<option value="${s.code}" ${s.code === state.stateCode ? 'selected' : ''}>${s.name} (${s.code})</option>`
+    ).join('');
+
+    el.coverSwatches.innerHTML = window.COVER_PALETTES.map(p => `
+      <button type="button" class="swatch-btn ${p.hex === state.coverColor ? 'is-active' : ''}" data-color="${p.hex}">
+        <span class="swatch-dot" style="background:${p.hex}"></span>${p.name}
+      </button>
+    `).join('');
+
+    el.coverSubtitleInput.value = state.coverSubtitle;
+    el.coverFactInput.value = state.factLines.join('\n');
+
+    el.monthStrip.innerHTML = window.MONTH_NAMES.map((m, i) =>
+      `<button type="button" class="month-btn" data-m="${i}">${m.slice(0, 3)}</button>`
+    ).join('');
+
+    renderModalMonths();
+  }
+
+  function renderSubregions() {
+    const subs = window.STATE_SUBREGIONS && window.STATE_SUBREGIONS[state.stateCode];
+    if (!subs || !subs.length) {
+      el.subregionGroup.style.display = 'none';
+      el.subregionPills.innerHTML = '';
+      return;
+    }
+    el.subregionGroup.style.display = 'block';
+    el.subregionPills.innerHTML = subs.map(sub => `
+      <button type="button" class="chip-btn ${sub.id === state.subregionId ? 'is-active' : ''}" data-subregion="${sub.id}">${sub.label}</button>
+    `).join('');
+  }
+
+  function highlightQuickStates() {
+    el.quickStates.querySelectorAll('.chip-btn').forEach(btn => {
+      btn.classList.toggle('is-active', btn.dataset.state === state.stateCode);
+    });
+  }
+
+  function selectSubregion(subId) {
+    const subs = window.STATE_SUBREGIONS && window.STATE_SUBREGIONS[state.stateCode];
+    const sub = subs && subs.find(s => s.id === subId);
+    if (!sub) return;
+    state.subregionId = sub.id;
+    state.regionOverride = sub.region;
+    state.coverSubtitle = sub.subtitle;
+    state.factLines = [...sub.fact];
+    el.coverSubtitleInput.value = state.coverSubtitle;
+    el.coverFactInput.value = state.factLines.join('\n');
+    renderSubregions();
+    renderWizardLivePreview();
+  }
+
+  function selectUSState(code) {
+    const st = window.US_STATES_BY_CODE[code];
+    if (!st) return;
+    state.stateCode = code;
+    const subs = window.STATE_SUBREGIONS && window.STATE_SUBREGIONS[code];
+    if (subs && subs.length) {
+      state.subregionId = subs[0].id;
+      state.regionOverride = subs[0].region;
+      state.coverSubtitle = subs[0].subtitle;
+      state.factLines = [...subs[0].fact];
+    } else {
+      state.subregionId = '';
+      state.regionOverride = '';
+      state.coverSubtitle = (st.subtitle || st.name).toUpperCase();
+      state.factLines = [...st.fact];
+    }
+    el.stateSelect.value = code;
+    el.coverSubtitleInput.value = state.coverSubtitle;
+    el.coverFactInput.value = state.factLines.join('\n');
+    highlightQuickStates();
+    renderSubregions();
+    renderWizardLivePreview();
+  }
+
+  // --- PRODUCE PICKER UI ---
   function renderProduceUI() {
     const allItems = [...state.customItems, ...window.PRODUCE_CATALOG];
     const catalogMap = Object.fromEntries(allItems.map(i => [i.id, i]));
     const incSet = new Set(state.includeIds);
     const excSet = new Set(state.excludeIds);
 
-    // Override summary chips
     const hasInc = state.includeIds.length > 0;
     const hasExc = state.excludeIds.length > 0;
     el.overrideSummary.style.display = (hasInc || hasExc) ? 'flex' : 'none';
@@ -197,7 +409,6 @@
       return item ? `<span class="tag-chip is-exclude">&minus; ${item.name} <button type="button" data-remove-exc="${id}" aria-label="Remove">&times;</button></span>` : '';
     }).join('');
 
-    // Filtered catalog list
     const q = state.searchQuery.trim().toLowerCase();
     const filtered = allItems.filter(item => {
       if (state.filterType !== 'all' && item.type !== state.filterType) return false;
@@ -233,65 +444,12 @@
       }).join('');
     }
 
-    // Update custom item counter
     el.customCountLabel.textContent = `${state.customItems.length}/${MAX_CUSTOM_ITEMS}`;
     el.btnOpenCustomModal.disabled = state.customItems.length >= MAX_CUSTOM_ITEMS;
     el.btnOpenCustomModal.textContent = state.customItems.length >= MAX_CUSTOM_ITEMS ? 'Limit Reached (3/3)' : '+ Custom Item';
   }
 
-  // --- SUB-REGION PICKER FOR LARGE MULTI-CLIMATE STATES (CA, TX, FL, WA) ---
-  function renderSubregions() {
-    const subs = window.STATE_SUBREGIONS && window.STATE_SUBREGIONS[state.stateCode];
-    if (!subs || !subs.length) {
-      el.subregionGroup.style.display = 'none';
-      el.subregionPills.innerHTML = '';
-      return;
-    }
-    el.subregionGroup.style.display = 'block';
-    el.subregionPills.innerHTML = subs.map(sub => `
-      <button type="button" class="chip-btn ${sub.id === state.subregionId ? 'is-active' : ''}" data-subregion="${sub.id}">${sub.label}</button>
-    `).join('');
-  }
-
-  function selectSubregion(subId) {
-    const subs = window.STATE_SUBREGIONS && window.STATE_SUBREGIONS[state.stateCode];
-    const sub = subs && subs.find(s => s.id === subId);
-    if (!sub) return;
-    state.subregionId = sub.id;
-    state.regionOverride = sub.region;
-    state.coverSubtitle = sub.subtitle;
-    state.factLines = [...sub.fact];
-    el.coverSubtitleInput.value = state.coverSubtitle;
-    el.coverFactInput.value = state.factLines.join('\n');
-    renderSubregions();
-    renderWheel();
-  }
-
-  // --- STATE SELECTION HANDLER ---
-  function selectUSState(code) {
-    const st = window.US_STATES_BY_CODE[code];
-    if (!st) return;
-    state.stateCode = code;
-    const subs = window.STATE_SUBREGIONS && window.STATE_SUBREGIONS[code];
-    if (subs && subs.length) {
-      state.subregionId = subs[0].id;
-      state.regionOverride = subs[0].region;
-      state.coverSubtitle = subs[0].subtitle;
-      state.factLines = [...subs[0].fact];
-    } else {
-      state.subregionId = '';
-      state.regionOverride = '';
-      state.coverSubtitle = (st.subtitle || st.name).toUpperCase();
-      state.factLines = [...st.fact];
-    }
-    el.stateSelect.value = code;
-    el.coverSubtitleInput.value = state.coverSubtitle;
-    el.coverFactInput.value = state.factLines.join('\n');
-    renderSubregions();
-    renderWheel();
-  }
-
-  // --- POINTER DRAG TO SPIN ---
+  // --- POINTER DRAG TO SPIN (FINAL VIEW) ---
   function setupWheelDrag() {
     let dragging = false;
     let startPointerAngle = 0;
@@ -305,6 +463,7 @@
     }
 
     el.wheel2dHost.addEventListener('pointerdown', evt => {
+      if (spinAnimFrame) { cancelAnimationFrame(spinAnimFrame); spinAnimFrame = null; }
       dragging = true;
       startPointerAngle = getPointerAngle(evt);
       startSpin = state.spinAngle;
@@ -313,18 +472,15 @@
 
     el.wheel2dHost.addEventListener('pointermove', evt => {
       if (!dragging) return;
-      const curAngle = getPointerAngle(evt);
-      const delta = curAngle - startPointerAngle;
-      state.spinAngle = startSpin - delta;
-      renderWheel();
+      state.spinAngle = startSpin - (getPointerAngle(evt) - startPointerAngle);
+      renderFinalWheelOnly();
     });
 
     const stopDrag = () => {
       if (!dragging) return;
       dragging = false;
-      // Gently snap to nearest 30° month wedge
       state.spinAngle = Math.round(state.spinAngle / 30) * 30;
-      renderWheel();
+      renderFinalWheelOnly();
     };
 
     el.wheel2dHost.addEventListener('pointerup', stopDrag);
@@ -367,14 +523,8 @@
   async function generateWithGemini() {
     const apiKey = el.geminiApiKey.value.trim();
     const name = el.customNameInput.value.trim();
-    if (!name) {
-      el.nanoStatus.textContent = 'Enter a produce name first.';
-      return;
-    }
-    if (!apiKey) {
-      el.nanoStatus.textContent = 'Paste a Gemini API key above, or copy the prompt and upload a PNG.';
-      return;
-    }
+    if (!name) { el.nanoStatus.textContent = 'Enter a produce name first.'; return; }
+    if (!apiKey) { el.nanoStatus.textContent = 'Paste a Gemini API key above, or copy the prompt and upload a PNG.'; return; }
     el.nanoStatus.textContent = 'Generating botanical risograph illustration...';
     el.btnGenerateNano.disabled = true;
     try {
@@ -390,9 +540,7 @@
       const json = await res.json();
       const parts = json?.candidates?.[0]?.content?.parts || [];
       const imgPart = parts.find(p => p.inlineData && p.inlineData.data);
-      if (!imgPart) {
-        throw new Error(json?.error?.message || 'No image returned. Try copying the prompt into Nano Banana directly.');
-      }
+      if (!imgPart) throw new Error(json?.error?.message || 'No image returned.');
       modalDraftDataUrl = `data:${imgPart.inlineData.mimeType || 'image/png'};base64,${imgPart.inlineData.data}`;
       el.customFileLabel.textContent = `Generated sprite ready for "${name}" ✓`;
       el.nanoStatus.textContent = 'Illustration generated! Click "Add to Wheel" below.';
@@ -403,21 +551,147 @@
     }
   }
 
-  // --- EVENT LISTENERS ---
+  // --- EVENT BINDINGS ---
   function bindEvents() {
-    el.stateSelect.addEventListener('change', e => selectUSState(e.target.value));
+    // Top navigation
+    el.navBrandHome.addEventListener('click', () => setView('home'));
+    el.navWhatBtn.addEventListener('click', () => {
+      setView('home');
+      setTimeout(() => document.getElementById('what-is-a-volvelle').scrollIntoView({ behavior: 'smooth' }), 60);
+    });
+    el.navAboutBtn.addEventListener('click', () => {
+      setView('home');
+      setTimeout(() => document.getElementById('about').scrollIntoView({ behavior: 'smooth' }), 60);
+    });
+    el.navMakeBtn.addEventListener('click', () => {
+      if (state.view === 'final') {
+        el.printSheetsHost.innerHTML = window.VolvelleEngine.renderPrintDossierHTML(state, state.printOpts);
+        window.print();
+      } else {
+        setView('wizard', 1);
+      }
+    });
 
+    el.btnStartWizard.addEventListener('click', () => setView('wizard', 1));
+    el.btnAboutStart.addEventListener('click', () => setView('wizard', 1));
+
+    // Wizard navigation & breadcrumbs
+    el.stepCrumbs.forEach(btn => {
+      btn.addEventListener('click', () => setView('wizard', Number(btn.dataset.gotoStep)));
+    });
+    el.btnStep1Home.addEventListener('click', () => setView('home'));
+    el.btnStep1Next.addEventListener('click', () => setView('wizard', 2));
+    el.btnStep2Back.addEventListener('click', () => setView('wizard', 1));
+    el.btnStep2Next.addEventListener('click', () => setView('wizard', 3));
+    el.btnStep3Back.addEventListener('click', () => setView('wizard', 2));
+
+    // SUBMIT ON STEP 3 -> FINAL REVEAL + FUN CELEBRATION SPIN!
+    el.btnSubmitVolvelle.addEventListener('click', () => {
+      setView('final');
+      runCelebrationSpin();
+    });
+
+    // Edit links from Final View back into any questionnaire step
+    document.querySelectorAll('[data-edit-step]').forEach(btn => {
+      btn.addEventListener('click', () => setView('wizard', Number(btn.dataset.editStep)));
+    });
+
+    // Step 1 controls
+    el.stateSelect.addEventListener('change', e => selectUSState(e.target.value));
     el.quickStates.addEventListener('click', e => {
       const btn = e.target.closest('[data-state]');
       if (btn) selectUSState(btn.dataset.state);
     });
+    el.subregionPills.addEventListener('click', e => {
+      const btn = e.target.closest('[data-subregion]');
+      if (btn) selectSubregion(btn.dataset.subregion);
+    });
 
+    el.coverSubtitleInput.addEventListener('focus', () => {
+      state.isTypingCity = true;
+      renderWizardLivePreview();
+    });
+    el.coverSubtitleInput.addEventListener('blur', () => {
+      state.isTypingCity = false;
+      renderWizardLivePreview();
+    });
+    el.coverSubtitleInput.addEventListener('input', e => {
+      state.coverSubtitle = e.target.value;
+      renderWizardLivePreview();
+    });
+
+    // Step 2 controls
+    el.produceSearch.addEventListener('input', e => {
+      state.searchQuery = e.target.value;
+      renderProduceUI();
+    });
+    document.querySelectorAll('[data-filter]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.filterType = btn.dataset.filter;
+        document.querySelectorAll('[data-filter]').forEach(b => b.classList.toggle('is-active', b === btn));
+        renderProduceUI();
+      });
+    });
+
+    el.produceList.addEventListener('click', e => {
+      const incBtn = e.target.closest('[data-inc]');
+      const excBtn = e.target.closest('[data-exc]');
+      if (incBtn) {
+        const id = incBtn.dataset.inc;
+        state.excludeIds = state.excludeIds.filter(x => x !== id);
+        state.includeIds = state.includeIds.includes(id)
+          ? state.includeIds.filter(x => x !== id)
+          : [...state.includeIds, id];
+        renderProduceUI();
+        renderWizardLivePreview();
+      } else if (excBtn) {
+        const id = excBtn.dataset.exc;
+        state.includeIds = state.includeIds.filter(x => x !== id);
+        state.excludeIds = state.excludeIds.includes(id)
+          ? state.excludeIds.filter(x => x !== id)
+          : [...state.excludeIds, id];
+        renderProduceUI();
+        renderWizardLivePreview();
+      }
+    });
+
+    el.overrideSummary.addEventListener('click', e => {
+      const rInc = e.target.closest('[data-remove-inc]');
+      const rExc = e.target.closest('[data-remove-exc]');
+      if (rInc) {
+        state.includeIds = state.includeIds.filter(x => x !== rInc.dataset.removeInc);
+        renderProduceUI();
+        renderWizardLivePreview();
+      } else if (rExc) {
+        state.excludeIds = state.excludeIds.filter(x => x !== rExc.dataset.removeExc);
+        renderProduceUI();
+        renderWizardLivePreview();
+      }
+    });
+
+    // Step 3 controls
+    el.coverSwatches.addEventListener('click', e => {
+      const btn = e.target.closest('[data-color]');
+      if (!btn) return;
+      state.coverColor = btn.dataset.color;
+      el.coverSwatches.querySelectorAll('.swatch-btn').forEach(b => b.classList.toggle('is-active', b === btn));
+      renderWizardLivePreview();
+    });
+    el.coverFactInput.addEventListener('input', e => {
+      state.factLines = splitFactText(e.target.value);
+      renderWizardLivePreview();
+    });
+
+    // Final view controls
     el.monthStrip.addEventListener('click', e => {
       const btn = e.target.closest('[data-m]');
       if (!btn) return;
+      if (spinAnimFrame) { cancelAnimationFrame(spinAnimFrame); spinAnimFrame = null; }
       state.spinAngle = Number(btn.dataset.m) * 30;
-      renderWheel();
+      renderFinalWheelOnly();
     });
+
+    el.btnReplaySpin.addEventListener('click', runCelebrationSpin);
 
     el.btnView2d.addEventListener('click', () => {
       state.viewMode = '2d';
@@ -441,109 +715,28 @@
       updateIsoTransform();
     });
 
-    // Search & filter produce
-    el.produceSearch.addEventListener('input', e => {
-      state.searchQuery = e.target.value;
-      renderProduceUI();
-    });
-
-    document.querySelectorAll('[data-filter]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        state.filterType = btn.dataset.filter;
-        document.querySelectorAll('[data-filter]').forEach(b => b.classList.toggle('is-active', b === btn));
-        renderProduceUI();
-      });
-    });
-
-    // Include / Exclude clicks
-    el.produceList.addEventListener('click', e => {
-      const incBtn = e.target.closest('[data-inc]');
-      const excBtn = e.target.closest('[data-exc]');
-      if (incBtn) {
-        const id = incBtn.dataset.inc;
-        state.excludeIds = state.excludeIds.filter(x => x !== id);
-        if (state.includeIds.includes(id)) {
-          state.includeIds = state.includeIds.filter(x => x !== id);
-        } else {
-          state.includeIds.push(id);
-        }
-        renderProduceUI();
-        renderWheel();
-      } else if (excBtn) {
-        const id = excBtn.dataset.exc;
-        state.includeIds = state.includeIds.filter(x => x !== id);
-        if (state.excludeIds.includes(id)) {
-          state.excludeIds = state.excludeIds.filter(x => x !== id);
-        } else {
-          state.excludeIds.push(id);
-        }
-        renderProduceUI();
-        renderWheel();
-      }
-    });
-
-    // Remove chips
-    el.overrideSummary.addEventListener('click', e => {
-      const rInc = e.target.closest('[data-remove-inc]');
-      const rExc = e.target.closest('[data-remove-exc]');
-      if (rInc) {
-        state.includeIds = state.includeIds.filter(x => x !== rInc.dataset.removeInc);
-        renderProduceUI();
-        renderWheel();
-      } else if (rExc) {
-        state.excludeIds = state.excludeIds.filter(x => x !== rExc.dataset.removeExc);
-        renderProduceUI();
-        renderWheel();
-      }
-    });
-
-    // Cover customization
-    el.coverSubtitleInput.addEventListener('input', e => {
-      state.coverSubtitle = e.target.value;
-      renderWheel();
-    });
-
-    el.coverSwatches.addEventListener('click', e => {
-      const btn = e.target.closest('[data-color]');
-      if (!btn) return;
-      state.coverColor = btn.dataset.color;
-      el.coverSwatches.querySelectorAll('.swatch-btn').forEach(b => b.classList.toggle('is-active', b === btn));
-      renderWheel();
-    });
-
-    el.coverFactInput.addEventListener('input', e => {
-      state.factLines = splitFactText(e.target.value);
-      renderWheel();
-    });
-
-    // Print options
     const syncPrintOpts = () => {
       state.printOpts.cutlines = el.optCutlines.checked;
       state.printOpts.hatch = el.optHatch.checked;
       state.printOpts.crosshairs = el.optCrosshairs.checked;
-      renderWheel();
+      el.printSheetsHost.innerHTML = window.VolvelleEngine.renderPrintDossierHTML(state, state.printOpts);
     };
     el.optCutlines.addEventListener('change', syncPrintOpts);
     el.optHatch.addEventListener('change', syncPrintOpts);
     el.optCrosshairs.addEventListener('change', syncPrintOpts);
 
-    // Print triggers (zero save — straight to native 1:1 PDF print)
     const triggerPrint = () => {
       el.printSheetsHost.innerHTML = window.VolvelleEngine.renderPrintDossierHTML(state, state.printOpts);
       window.print();
     };
     el.btnPrintPdf.addEventListener('click', triggerPrint);
-    el.navPrintBtn.addEventListener('click', triggerPrint);
     el.btnPreviewPrint.addEventListener('click', triggerPrint);
 
-    // Inline Print Sheets Preview Toggle
     el.btnToggleSheets.addEventListener('click', () => {
       state.previewOpen = !state.previewOpen;
       el.printPreviewWrapper.classList.toggle('is-visible', state.previewOpen);
       el.btnToggleSheets.textContent = state.previewOpen ? 'Hide Print Sheets' : 'Preview 3 Print Sheets';
-      if (state.previewOpen) {
-        el.printPreviewWrapper.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }
+      if (state.previewOpen) el.printPreviewWrapper.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
 
     el.btnClosePreview.addEventListener('click', () => {
@@ -552,16 +745,12 @@
       el.btnToggleSheets.textContent = 'Preview 3 Print Sheets';
     });
 
-    // Modal controls
+    // Modal
     el.btnOpenCustomModal.addEventListener('click', openCustomModal);
     el.btnCloseModal.addEventListener('click', closeCustomModal);
     el.btnCancelModal.addEventListener('click', closeCustomModal);
-    el.customModal.addEventListener('click', e => {
-      if (e.target === el.customModal) closeCustomModal();
-    });
-
+    el.customModal.addEventListener('click', e => { if (e.target === el.customModal) closeCustomModal(); });
     el.customNameInput.addEventListener('input', updateNanoPrompt);
-
     el.customMonthsGrid.addEventListener('click', e => {
       const btn = e.target.closest('[data-cm]');
       if (!btn) return;
@@ -573,7 +762,6 @@
       }
       renderModalMonths();
     });
-
     el.customFileInput.addEventListener('change', e => {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
@@ -584,7 +772,6 @@
       };
       reader.readAsDataURL(file);
     });
-
     el.btnCopyPrompt.addEventListener('click', async () => {
       try {
         await navigator.clipboard.writeText(el.nanoPromptPreview.textContent);
@@ -592,24 +779,13 @@
         setTimeout(() => { el.btnCopyPrompt.textContent = 'Copy Prompt'; }, 1500);
       } catch (_) {}
     });
-
-    el.subregionPills.addEventListener('click', e => {
-      const btn = e.target.closest('[data-subregion]');
-      if (btn) selectSubregion(btn.dataset.subregion);
-    });
-
     el.btnGenerateNano.addEventListener('click', generateWithGemini);
-
     el.btnSaveCustom.addEventListener('click', () => {
       const name = el.customNameInput.value.trim();
-      if (!name) {
-        el.customNameInput.focus();
-        return;
-      }
+      if (!name) { el.customNameInput.focus(); return; }
       const id = `custom_${Date.now()}`;
       state.customItems.push({
-        id,
-        name,
+        id, name,
         type: el.customTypeSelect.value,
         dataUrl: modalDraftDataUrl,
         months: [...modalDraftMonths].sort((a, b) => a - b),
@@ -618,15 +794,16 @@
       state.includeIds.push(id);
       closeCustomModal();
       renderProduceUI();
-      renderWheel();
+      renderWizardLivePreview();
     });
   }
 
   // --- BOOT ---
   initControls();
+  highlightQuickStates();
+  renderSubregions();
   setupWheelDrag();
   bindEvents();
-  renderSubregions();
   renderProduceUI();
-  renderWheel();
+  el.printSheetsHost.innerHTML = window.VolvelleEngine.renderPrintDossierHTML(state, state.printOpts);
 })();
