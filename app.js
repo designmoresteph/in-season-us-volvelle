@@ -412,22 +412,35 @@
     // Beat 4: Hold ~1 full second in assembled isometric stacked form, then flatten to 2D
     setTimeout(() => {
       el.theaterStack.classList.add('is-flat');
-    }, 2650);
+    }, 2600);
 
-    // Beat 5: Hold ~1 full second in completed 2D form, then switch to final view (text hidden), spin a couple times, THEN fade text in!
+    // Beat 5: Hold briefly in completed 2D form, then spin the base wheel 2 full rotations right inside the clean theater!
     setTimeout(() => {
+      el.theaterBase.animate([
+        { transform: 'translateZ(0px) rotate(0deg)' },
+        { transform: 'translateZ(0px) rotate(-720deg)' }
+      ], {
+        duration: 2100,
+        easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+        fill: 'none'
+      });
+    }, 3850);
+
+    // Beat 6: After the spin finishes, reveal the Final Screen cleanly, fade text in, and pulse Print PDF!
+    setTimeout(() => {
+      state.spinAngle = CURRENT_MONTH_IDX * 30;
       el.viewFinal.classList.add('is-revealing');
       setView('final');
       el.assemblyTheater.classList.remove('is-active');
       el.assemblyTheater.setAttribute('aria-hidden', 'true');
 
-      runCelebrationSpin(() => {
+      setTimeout(() => {
         el.viewFinal.classList.remove('is-revealing');
         setTimeout(() => {
           highlightPrintButton();
-        }, 380);
-      });
-    }, 4150);
+        }, 420);
+      }, 140);
+    }, 6150);
   }
 
   // --- CELEBRATION SPIN ANIMATION (2+ FULL ROTATIONS, THEN CALLBACK) ---
