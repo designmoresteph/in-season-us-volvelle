@@ -141,7 +141,7 @@ window.REGIONAL_CALENDARS = {
     ['fruit_strawberry','fruit_tangerine','fruit_loquat','fruit_oroblanco','fruit_orange','veg_artichoke','veg_asparagus','veg_snap_pea','veg_spinach','veg_radish','veg_bok_choy','veg_leek','veg_watercress','veg_arugula'],
     ['fruit_cherry','fruit_mulberry','fruit_strawberry','fruit_guava','fruit_orange','veg_fava_bean','veg_garlic','veg_morel','veg_watercress','veg_scallion','veg_asparagus','veg_artichoke','veg_pea','veg_rhubarb'],
     ['fruit_apricot','fruit_cherry','fruit_blueberry','fruit_boysenberry','fruit_melon','veg_onion','veg_arugula','veg_pea','veg_carrot','veg_potato','veg_asparagus','veg_radish','veg_chard','veg_fava_bean'],
-    ['fruit_peach','fruit_nectarine','fruit_blackberry','fruit_plum','fruit_honeydew','veg_zucchini','veg_corn','veg_cucumber','veg_green_bean','veg_butternut','veg_tomato','veg_yellow_squash','veg_chard','fruit_cherry'],
+    ['fruit_peach','fruit_nectarine','fruit_blackberry','fruit_plum','fruit_honeydew','veg_zucchini','veg_corn','veg_cucumber','veg_green_bean','veg_yellow_squash','veg_tomato','veg_chard','veg_garlic','fruit_cherry'],
     ['fruit_watermelon','fruit_raspberry','fruit_pluot','fruit_white_peach','fruit_fig','veg_tomato','veg_bell_pepper','veg_eggplant','veg_tomatillo','veg_pepper','veg_corn','veg_cucumber','veg_okra','fruit_peach'],
     ['fruit_apple','fruit_grape','fruit_pear','fruit_asian_pear','fruit_fig','veg_tomato','veg_okra','veg_shallot','veg_shiitake','veg_zucchini','veg_eggplant','veg_corn','veg_bell_pepper','fruit_plum'],
     ['fruit_pomegranate','fruit_green_grape','fruit_green_fig','fruit_jujube','fruit_apple','veg_butternut','veg_pepper','veg_potato','veg_chard','veg_cauliflower','veg_pumpkin','veg_delicata','veg_tomato','fruit_pear'],
