@@ -761,13 +761,10 @@
   }
 
   function moveItemToWheel(id) {
-    const wasSearching = state.searchQuery.trim().length > 0;
     if (!state.selectedIds.includes(id)) state.selectedIds.push(id);
-    if (wasSearching) {
-      const allItems = [...state.customItems, ...window.PRODUCE_CATALOG];
-      const found = allItems.find(i => i.id === id);
-      if (found) launchProduceShower([found], 42);
-    }
+    const allItems = [...state.customItems, ...window.PRODUCE_CATALOG];
+    const found = allItems.find(i => i.id === id);
+    if (found) launchProduceShower([found], 18);
     renderProduceUI();
     renderWizardLivePreview();
   }
