@@ -1966,3 +1966,72 @@ button, a.btn-coffee, a.btn-secondary {
     grid-template-columns: 1fr;
   }
 }
+
+
+/* ============================================================================
+   WIZARD LAYOUT FLIP (LEFT = VOLVELLE, RIGHT = CONTROLS) + LAYER TRANSITIONS
+   ============================================================================ */
+.wizard-grid {
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+}
+
+.wiz-layer-stage {
+  position: relative;
+  width: 100%;
+  max-width: 450px;
+  aspect-ratio: 1 / 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.wiz-layer {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  will-change: transform, opacity;
+  transition: transform 0.62s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.48s ease;
+}
+
+.wiz-layer svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  filter: drop-shadow(0 14px 26px rgba(17, 17, 17, 0.11));
+}
+
+.wiz-layer-base { z-index: 1; }
+.wiz-layer-cover { z-index: 2; }
+
+/* STEP 1: Cover front & center, Base wheel softly tucked underneath */
+.wiz-layer-stage[data-step="1"] .wiz-layer-cover {
+  opacity: 1;
+  transform: translateY(0) rotate(0deg) scale(1);
+}
+.wiz-layer-stage[data-step="1"] .wiz-layer-base {
+  opacity: 0;
+  transform: translateY(24px) rotate(18deg) scale(0.92);
+}
+
+/* STEP 2: Cover lifts & rotates away to unveil the 12-month Base Harvest Wheel */
+.wiz-layer-stage[data-step="2"] .wiz-layer-cover {
+  opacity: 0;
+  transform: translateY(-64px) rotate(-18deg) scale(0.92);
+  pointer-events: none;
+}
+.wiz-layer-stage[data-step="2"] .wiz-layer-base {
+  opacity: 1;
+  transform: translateY(0) rotate(0deg) scale(1);
+}
+
+/* STEP 3: Cover glides back down cleanly over a subtle whisper of the Base Wheel */
+.wiz-layer-stage[data-step="3"] .wiz-layer-cover {
+  opacity: 1;
+  transform: translateY(0) rotate(0deg) scale(1);
+}
+.wiz-layer-stage[data-step="3"] .wiz-layer-base {
+  opacity: 0.16;
+  transform: translateY(10px) rotate(-10deg) scale(0.96);
+}

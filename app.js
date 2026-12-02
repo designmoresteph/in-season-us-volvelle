@@ -167,13 +167,9 @@
     btnStep3Back: document.getElementById('btn-step3-back'),
     btnSubmitVolvelle: document.getElementById('btn-submit-volvelle'),
     // Wizard live preview
-    wizCaption: document.getElementById('wizard-preview-caption'),
-    wizBadge: document.getElementById('wizard-preview-badge'),
-    wizHint: document.getElementById('wizard-preview-hint'),
-    wizFlatHost: document.getElementById('wizard-flat-host'),
-    wizIsoHost: document.getElementById('wizard-iso-host'),
-    wizIsoTop: document.getElementById('wiz-iso-top'),
-    wizIsoBase: document.getElementById('wiz-iso-base'),
+    wizLayerStage: document.getElementById('wiz-layer-stage'),
+    wizLayerBase: document.getElementById('wiz-layer-base'),
+    wizLayerCover: document.getElementById('wiz-layer-cover'),
     // Form inputs
     stateSelect: document.getElementById('state-select'),
     subregionGroup: document.getElementById('subregion-group'),
@@ -316,28 +312,23 @@
     renderWizardLivePreview();
   }
 
-  // --- LIVE STEP-BY-STEP VISUAL PREVIEW ---
+  // --- LIVE STEP-BY-STEP VISUAL PREVIEW (BOTH LAYERS MOUNTED FOR SMOOTH TRANSITIONS) ---
   function renderWizardLivePreview() {
     const previewConfig = {
       ...state,
-      // Show a subtle live typing caret on Step 1 when editing the city/cover label
       coverSubtitle: (state.wizardStep === 1 && state.isTypingCity)
         ? (state.coverSubtitle || '') + '|'
         : state.coverSubtitle
     };
 
-    if (state.wizardStep === 1) {
-      el.wizFlatHost.style.display = 'flex';
-      el.wizIsoHost.style.display = 'none';
-      el.wizFlatHost.innerHTML = window.VolvelleEngine.renderLayerSVG(previewConfig, 'cover', 'wiz-c', false);
-    } else if (state.wizardStep === 2) {
-      el.wizFlatHost.style.display = 'flex';
-      el.wizIsoHost.style.display = 'none';
-      el.wizFlatHost.innerHTML = window.VolvelleEngine.renderLayerSVG({ ...state, spinAngle: 0 }, 'base', 'wiz-b', false);
-    } else {
-      el.wizFlatHost.style.display = 'flex';
-      el.wizIsoHost.style.display = 'none';
-      el.wizFlatHost.innerHTML = window.VolvelleEngine.renderLayerSVG(state, 'cover', 'wiz-c3', false);
+    if (el.wizLayerStage) {
+      el.wizLayerStage.setAttribute('data-step', String(state.wizardStep));
+    }
+    if (el.wizLayerBase) {
+      el.wizLayerBase.innerHTML = window.VolvelleEngine.renderLayerSVG({ ...state, spinAngle: 0 }, 'base', 'wiz-b', false);
+    }
+    if (el.wizLayerCover) {
+      el.wizLayerCover.innerHTML = window.VolvelleEngine.renderLayerSVG(previewConfig, 'cover', 'wiz-c', false);
     }
   }
 

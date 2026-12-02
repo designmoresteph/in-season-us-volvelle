@@ -145,7 +145,19 @@
     <main class="wizard-main">
       <div class="container wizard-grid">
 
-        <!-- LEFT: ACTIVE QUESTIONNAIRE STEP -->
+        <!-- LEFT: STICKY LIVE VOLVELLE STAGE (ANIMATES PHYSICALLY BETWEEN STEPS) -->
+        <div class="wizard-preview-col">
+          <div class="stage-card stage-card-clean">
+            <div class="wizard-stage-body" id="wizard-stage-body">
+              <div class="wiz-layer-stage" id="wiz-layer-stage" data-step="1">
+                <div class="wiz-layer wiz-layer-base" id="wiz-layer-base"></div>
+                <div class="wiz-layer wiz-layer-cover" id="wiz-layer-cover"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT: ACTIVE QUESTIONNAIRE STEP -->
         <div class="wizard-form-col">
 
           <!-- STEP 1: STATE, CLIMATE REGION & OPTIONAL CITY -->
@@ -249,22 +261,6 @@
               <button type="button" class="btn-primary btn-submit-volvelle" id="btn-submit-volvelle">Build My Volvelle &rarr;</button>
             </div>
           </section>
-        </div>
-
-        <!-- RIGHT: CLEAN LIVE PREVIEW (ZERO CHROME / ZERO EXTRA TEXT) -->
-        <div class="wizard-preview-col">
-          <div class="stage-card stage-card-clean">
-            <div class="wizard-stage-body" id="wizard-stage-body">
-              <div class="wizard-flat-preview" id="wizard-flat-host"></div>
-
-              <div class="wizard-iso-preview" id="wizard-iso-host" style="display:none;">
-                <div class="iso-wrap iso-wrap-sm">
-                  <div class="iso-layer iso-layer-top" id="wiz-iso-top"></div>
-                  <div class="iso-layer iso-layer-base" id="wiz-iso-base"></div>
-                </div>
-              </div>
-            </div>
-          </div>
         </div>
       </div>
     </main>
